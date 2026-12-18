@@ -111,7 +111,7 @@ class ExportCsvTest {
         assertEquals(
             listOf(
                 "Contexte;Parcelle 12",
-                "FormatCsv;9",
+                "FormatCsv;10",
                 "ContexteId;act_20260923155141_xyz123",
                 "Statut;REALISEE",
                 "DateMartelage;2027-10-15",
@@ -177,7 +177,7 @@ class ExportCsvTest {
     }
 
     @Test
-    fun `le journal compte 23 colonnes dont les 15 du format 2 inchangees`() {
+    fun `le journal compte 28 colonnes dont les 15 du format 2 inchangees`() {
         val tige = Tige(
             uuid = "6f1c-uuid", contexteId = "c1", essence = "Chêne", classe = 20,
             action = ActionTige.PLUS, horodatage = 1000L, hauteurTexte = "27-6AB", qualiteArbre = "B",
@@ -187,18 +187,19 @@ class ExportCsvTest {
         val csv = ExportCsv.contexteCsv(contexte, listOf(tige))
         val lignes = csv.split("\n")
         val entete = cellules(lignes[lignes.indexOf("JOURNAL") + 1])
-        assertEquals(23, entete.size)
+        assertEquals(28, entete.size)
         assertEquals(colonnesFormat1, entete.take(12))
         assertEquals(listOf("Uuid", "Parcelle", "Modifie"), entete.subList(12, 15))
         assertEquals(
             listOf(
                 "VolumeTigeM3", "VolumeHouppierM3", "VolumeBoisFortTotalM3", "SurfaceTerriereM2", "Cubage", "Lot",
                 "AffouageLotM3", "VolumeAerienTotalM3",
+                "VersionNemeton", "EssenceNemeton", "NiveauRepliNemeton", "Motif", "AlerteNemeton",
             ),
             entete.drop(15),
         )
         val ligne = lignesJournal(csv).single()
-        assertEquals(23, ligne.size)
+        assertEquals(28, ligne.size)
         assertEquals("", ligne[20]) // hors affouage, pas de lot
         assertEquals(
             listOf(
@@ -272,7 +273,7 @@ class ExportCsvTest {
         // Mission 026 : par défaut tige et houppier comptent (Chêne T + H, Hêtre T).
         assertTrue("AffouageLotTotalM3;${"%.4f".format(Locale.ROOT, h + 2 * vTige)}" in lignes)
         val j = lignesJournal(csv)
-        assertEquals(23, j[0].size)
+        assertEquals(28, j[0].size)
         assertEquals(vTige, j[0][15].toDouble(), 1e-6) // VolumeTigeM3
         assertEquals(h, j[0][16].toDouble(), 1e-6) // VolumeHouppierM3
         assertEquals(vTige + h, j[0][17].toDouble(), 1e-6) // VolumeBoisFortTotalM3

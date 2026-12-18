@@ -27,8 +27,8 @@ class TarifEssenceNormaliseTest {
     }
 
     @Test
-    fun `les six tarifs avec un numero non nul`() {
-        assertEquals(6, TarifCubage.entries.size)
+    fun `les sept tarifs avec un numero non nul`() {
+        assertEquals(7, TarifCubage.entries.size)
         for (t in TarifCubage.entries) {
             val attendu = if (t.estSchaeffer) 13 else 0
             assertEquals(attendu, TarifEssence(t, 13).normalise().numero, "tarif $t")

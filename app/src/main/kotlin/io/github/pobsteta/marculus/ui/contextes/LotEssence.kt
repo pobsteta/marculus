@@ -17,6 +17,7 @@ internal fun compteAuLot(essence: String, tarif: TarifCubage, parts: PartsLot, p
     if (!parts.houppier) return false
     return when {
         tarif == TarifCubage.EMERGE -> Cubage.estCouverteEmerge(essence)
+        tarif == TarifCubage.NEMETON -> true // houppier = bois fort total − tige ; la part en % ne s'applique pas
         else -> {
             val p = partPourcent.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
             p / 100.0 > 0.0

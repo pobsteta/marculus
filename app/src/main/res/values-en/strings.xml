@@ -118,6 +118,7 @@
     <string name="creation_tarif_rapide">Schaeffer fast</string>
     <string name="creation_tarif_lent">Schaeffer slow</string>
     <string name="creation_tarif_emerge">EMERGE (2 inputs)</string>
+    <string name="creation_tarif_nemeton">NEMETON (2 inputs)</string>
     <string name="creation_coef_forme">Form factor f</string>
     <string name="creation_coef_forme_aide">Fallback for species outside the EMERGE table: V = f·π/4·D²·H (≈ 0.5).</string>
     <string name="creation_date_martelage">Marking date</string>
@@ -457,6 +458,7 @@
     <string name="creation_tarif_court_rapide">Sch. fast</string>
     <string name="creation_tarif_court_lent">Sch. slow</string>
     <string name="creation_tarif_court_emerge">EMERGE</string>
+    <string name="creation_tarif_court_nemeton">NEMETON</string>
     <string name="creation_tarif_intermediaire">Schaeffer intermediate</string>
     <string name="creation_tarif_tres_lent">Schaeffer very slow</string>
     <string name="creation_tarif_court_intermediaire">Sch. interm.</string>
@@ -516,4 +518,15 @@
     <string name="statut_lots_en_cours">in progress</string>
     <string name="statut_lots_total">Total</string>
     <string name="statut_lots_exporter">Export lot summary (CSV)</string>
+    <string name="statut_nemeton_bois_fort_tige">Merchantable stem</string>
+    <string name="statut_nemeton_bois_fort_total">Total merchantable</string>
+    <string name="statut_nemeton_menu_bois">Small wood</string>
+    <string name="statut_nemeton_aerien">Total aboveground volume</string>
+    <string name="statut_nemeton_biomasse">Aboveground biomass</string>
+    <string name="statut_nemeton_carbone">Aboveground carbon</string>
+    <string name="statut_nemeton_ligne">NEMETON — %1$s: %2$s</string>
+    <string name="statut_nemeton_absente">— (%1$s)</string>
+    <string name="statut_nemeton_couverture">%1$s over %2$d stems out of %3$d</string>
+    <string name="statut_nemeton_sans_volume">%1$d stem(s) without volume</string>
+    <string name="apropos_nemeton">NEMETON tariff: package %1$s embedded, formulas and constants from the tarif-nemeton repository.</string>
 </resources>

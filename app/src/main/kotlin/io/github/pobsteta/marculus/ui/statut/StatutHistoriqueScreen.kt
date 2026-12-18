@@ -62,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.marculus.core.AffouageLots
 import fr.nemeton.terrain.geo.AttributionSpatiale
 import fr.marculus.core.Cubage
+import fr.marculus.core.nemeton.NemetonEmbarque
+import fr.marculus.core.nemeton.TarifNemeton
 import fr.marculus.core.Steres
 import fr.marculus.core.VolumesMartelage
 import fr.marculus.core.export.ExportBilanLots
@@ -290,6 +292,9 @@ private fun OngletStatut(contexte: Contexte, totaux: Map<CompteurCle, Int>, jour
                     }
                 }
             }
+        }
+        if (Cubage.aNemeton(contexte) && total > 0) {
+            item { BlocNemeton(volumes, contexte, locale) }
         }
         item {
             if (total == 0) {
@@ -839,3 +844,54 @@ private fun OngletHistorique(contexte: Contexte, journal: List<Tige>, onEdit: (T
 // sur 1080 px (défaut constaté le 2026-11-09) ; la colonne Lot n a besoin que de « En cours ».
 private const val POIDS_LOT = 1.1f
 private const val POIDS_HOUPPIER = 1.35f
+
+
+/** Sorties NEMETON affichées (clé du paquet → libellé), dans l'ordre de l'écran. */
+private val SORTIES_AFFICHEES = listOf(
+    TarifNemeton.V_BOIS_FORT_TIGE to R.string.statut_nemeton_bois_fort_tige,
+    TarifNemeton.V_BOIS_FORT_TOTAL to R.string.statut_nemeton_bois_fort_total,
+    TarifNemeton.V_MENU_BOIS to R.string.statut_nemeton_menu_bois,
+    TarifNemeton.V_AERIEN to R.string.statut_nemeton_aerien,
+    TarifNemeton.BIOMASSE to R.string.statut_nemeton_biomasse,
+    TarifNemeton.CARBONE to R.string.statut_nemeton_carbone,
+)
+
+/**
+ * Volumes NEMETON (mission 283, décisions du 2026-12-18) : chaque total sur les seules tiges qui ont la valeur
+ * (« sur N sur M »), « — » et la mention du paquet pour une sortie absente (jamais reconstruite), les tiges sans
+ * volume avec leur motif, et la ligne « provisoire » lue dans la version du paquet.
+ */
+@Composable
+private fun BlocNemeton(volumes: VolumesMartelage.Totaux, contexte: Contexte, locale: java.util.Locale) {
+    Column {
+        SORTIES_AFFICHEES.forEach { (cle, libelle) ->
+            val somme = volumes.sortiesNemeton[cle] ?: return@forEach
+            val unite = cle.endsWith("_t")
+            val valeur = when {
+                somme.nbAvec == 0 -> stringResource(R.string.statut_nemeton_absente, NemetonEmbarque.TEXTE_SORTIE_ABSENTE)
+                unite -> String.format(locale, "%.3f t", somme.total)
+                else -> volumeTexte(somme.total, contexte, locale)
+            }
+            Text(stringResource(R.string.statut_nemeton_ligne, stringResource(libelle), valeur), style = MaterialTheme.typography.titleSmall)
+            if (somme.nbAvec > 0 && somme.partielle) {
+                Text(
+                    stringResource(R.string.statut_nemeton_couverture, stringResource(libelle), somme.nbAvec, somme.nbTiges),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                )
+            }
+        }
+        val sansVolume = volumes.motifsSansVolume
+        if (sansVolume.isNotEmpty()) {
+            Text(
+                stringResource(R.string.statut_nemeton_sans_volume, sansVolume.values.sum()),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+            )
+            sansVolume.forEach { (motif, n) ->
+                Text("$n × $motif", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+        }
+        NemetonEmbarque.mentionProvisoire?.takeIf { volumes.versionsNemeton.isNotEmpty() }?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
+    }
+}

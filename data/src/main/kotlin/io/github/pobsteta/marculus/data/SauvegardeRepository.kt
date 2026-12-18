@@ -199,6 +199,7 @@ class SauvegardeRepository(
                 put("volumeAerienTotalM3", it.volumeAerienTotalM3); put("nbTigesVolumeAerien", it.nbTigesAerien)
             }
             put("surfaceTerriereTotaleM2", it.surfaceTerriereM2); put("nbTigesNonCubees", it.nbTigesNonCubees)
+            if (it.versionsNemeton.isNotEmpty()) put("versionNemeton", it.versionsNemeton.joinToString("|"))
         }
         affouageNet?.let { put("affouageLotTotalM3", it.lotM3) }
     }
@@ -272,10 +273,19 @@ class SauvegardeRepository(
         putOpt("parcelle", parcelle); putOpt("qualiteFix", qualiteFix); putOpt("precisionM", precisionM)
         put("modifie", modifie); putOpt("lot", lot)
         cubage?.let {
-            put("volumeTigeM3", it.volumeTigeM3); put("volumeHouppierM3", it.volumeHouppierM3)
-            put("volumeBoisFortTotalM3", it.volumeBoisFortTotalM3); put("surfaceTerriereM2", it.surfaceTerriereM2)
+            val nem = it.nemeton
+            // NEMETON (mission 283) : un refus n'a aucun volume (clé absente, jamais 0) ; le motif et la version du paquet voyagent.
+            if (nem == null || nem.refus == null) {
+                put("volumeTigeM3", it.volumeTigeM3); put("volumeHouppierM3", it.volumeHouppierM3)
+                put("volumeBoisFortTotalM3", it.volumeBoisFortTotalM3)
+            }
+            put("surfaceTerriereM2", it.surfaceTerriereM2)
             put("cubage", it.cubage)
-            if (it.cubage == VolumesMartelage.Methode.EMERGE) put("volumeAerienTotalM3", it.volumeAerienTotalM3)
+            if (it.cubage == VolumesMartelage.Methode.EMERGE || (nem != null && it.aerien)) put("volumeAerienTotalM3", it.volumeAerienTotalM3)
+            if (nem != null) {
+                put("versionNemeton", nem.version); put("essenceNemeton", nem.essence); put("niveauRepliNemeton", nem.niveauRepli)
+                putOpt("motif", nem.refus); putOpt("alerteNemeton", nem.alerte)
+            }
         }
         affouage?.let { put("affouageLotM3", it.lotM3) }
     }

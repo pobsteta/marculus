@@ -1,5 +1,6 @@
 package io.github.pobsteta.marculus.ui.contextes
 
+import fr.marculus.core.nemeton.NemetonEmbarque
 import io.github.pobsteta.marculus.data.TarifsIfnRepository
 import androidx.compose.runtime.produceState
 import io.github.pobsteta.marculus.ExportFichier
@@ -437,6 +438,12 @@ fun ListeContextesScreen(
                     val millesimeIfn by produceState<String?>(initialValue = null) {
                         value = tarifsIfnRepository.referentiel()?.millesime
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.apropos_nemeton, NemetonEmbarque.version) +
+                            (NemetonEmbarque.mentionProvisoire?.let { " " + it + "." } ?: ""),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                     millesimeIfn?.let {
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.apropos_donnees_ifn, it), style = MaterialTheme.typography.bodySmall)

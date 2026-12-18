@@ -1,5 +1,8 @@
 package io.github.pobsteta.marculus.ui.feuille
 
+import android.widget.Toast
+import fr.marculus.core.Cubage
+import fr.marculus.core.model.TarifCubage
 import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -506,6 +509,11 @@ fun sessionMartelage(
     ) {
         val ctx = contexte ?: return
         retourSensoriel()
+        // NEMETON (décisions 3 et 4, 2026-12-18) : refus ou alerte du paquet dits tels quels, sans bloquer ; la tige est gardée.
+        if (Cubage.tarifDe(ctx, essence).tarif == TarifCubage.NEMETON) {
+            val n = Cubage.sortiesNemeton(ctx, essence, classe, hauteurTexte)
+            (n.refus ?: n.alerte)?.let { Toast.makeText(androidContext, it, Toast.LENGTH_LONG).show() }
+        }
         val cle = CompteurCle(essence, classe)
         val nouveauTotal = (totaux[cle] ?: 0) + ctx.increment
         // Le lot est calculé avant l'écriture pour être dit sans attendre ; ce qui est dit est

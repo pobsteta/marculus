@@ -1,5 +1,9 @@
 package fr.marculus.core
 
+import fr.marculus.core.nemeton.NemetonEmbarque
+import fr.marculus.core.nemeton.SortiesNemeton
+import fr.marculus.core.nemeton.TarifNemeton
+
 import fr.marculus.core.model.Contexte
 import fr.marculus.core.model.ModeMesure
 import fr.marculus.core.model.TarifCubage
@@ -218,6 +222,13 @@ object Cubage {
         return essences.any { tarifDe(contexte, it).tarif != TarifCubage.AUCUN }
     }
 
+    /** Au moins une essence est en NEMETON. */
+    fun aNemeton(contexte: Contexte): Boolean {
+        val essences = essencesReglees(contexte)
+        if (essences.isEmpty()) return contexte.tarif == TarifCubage.NEMETON
+        return essences.any { tarifDe(contexte, it).tarif == TarifCubage.NEMETON }
+    }
+
     /** Au moins une essence est en EMERGE (le coefficient de forme sert alors de repli). */
     fun aEmerge(contexte: Contexte): Boolean {
         val essences = essencesReglees(contexte)
@@ -227,7 +238,7 @@ object Cubage {
 
     /** L'essence a-t-elle un houppier : EMERGE, ou Schaeffer avec une part saisie. */
     fun aHouppier(contexte: Contexte, essence: String): Boolean = when (tarifDe(contexte, essence).tarif) {
-        TarifCubage.EMERGE -> true
+        TarifCubage.EMERGE, TarifCubage.NEMETON -> true
         TarifCubage.SCHAEFFER_RAPIDE, TarifCubage.SCHAEFFER_INTERMEDIAIRE,
         TarifCubage.SCHAEFFER_LENT, TarifCubage.SCHAEFFER_TRES_LENT -> partHouppier(contexte, essence) > 0.0
         TarifCubage.AUCUN -> false
@@ -247,8 +258,9 @@ object Cubage {
      *   part de houppier de l'essence ([Contexte.partHouppier]) : houppier = V_tige·p/(1 − p).
      */
     fun volumesUnitaire(contexte: Contexte, essence: String, classe: Int, hauteurTexte: String?): VolumesEmerge {
-        val tige = volumeUnitaireTige(contexte, essence, classe, hauteurTexte)
         val tarif = tarifDe(contexte, essence).tarif
+        if (tarif == TarifCubage.NEMETON) return volumesNemeton(contexte, essence, classe, hauteurTexte)
+        val tige = volumeUnitaireTige(contexte, essence, classe, hauteurTexte)
         if (tarif != TarifCubage.EMERGE) {
             val p = if (tarif == TarifCubage.AUCUN) 0.0 else partHouppier(contexte, essence)
             val houppier = if (p > 0.0) tige * p / (1.0 - p) else 0.0
@@ -259,6 +271,33 @@ object Cubage {
         val centre = classe + contexte.axe.pas / 2.0
         val cCm = if (contexte.mode == ModeMesure.CIRCONFERENCE) centre else centre * PI
         return emergeVolumes(k, cCm, h)
+    }
+
+    /**
+     * Sorties NEMETON d'une tige (mission 283) : le paquet est appelé avec le code Marculus de l'essence
+     * ([codeEssence]), D = centre de la classe en diamètre (jamais une circonférence de test) et H lue de la
+     * saisie. Une hauteur absente est rendue au paquet comme « H non fini » : son texte de refus est repris tel quel.
+     * Une essence que ni le code ni le nom ne résolvent donne un refus, jamais un volume approché.
+     */
+    fun sortiesNemeton(contexte: Contexte, essence: String, classe: Int, hauteurTexte: String?): SortiesNemeton {
+        val centre = classe + contexte.axe.pas / 2.0
+        val dCm = if (contexte.mode == ModeMesure.CIRCONFERENCE) centre / PI else centre
+        val h = HauteurParser.parse(hauteurTexte ?: "").hauteurTotale ?: Double.NaN
+        val t = NemetonEmbarque.tarif
+        val entree = codeEssence(essence)?.takeIf { t.resoudre(it) != null } ?: essence.trim().takeIf { t.resoudre(it) != null }
+        return (entree?.let { t.sorties(it, dCm, h) })
+            ?: SortiesNemeton(
+                emptyMap(), null, NemetonEmbarque.TEXTE_ESSENCE_INCONNUE.format(essence), null, "", "", t.version,
+            )
+    }
+
+    /** Volumes NEMETON : tige = bois fort tige ; houppier = bois fort total − bois fort tige ; menu bois non compté. */
+    private fun volumesNemeton(contexte: Contexte, essence: String, classe: Int, hauteurTexte: String?): VolumesEmerge {
+        val v = sortiesNemeton(contexte, essence, classe, hauteurTexte).valeurs
+        val tige = v[TarifNemeton.V_BOIS_FORT_TIGE]
+        val total = v[TarifNemeton.V_BOIS_FORT_TOTAL]
+        val houppier = if (tige != null && total != null) (total - tige).coerceAtLeast(0.0) else 0.0
+        return VolumesEmerge(tige ?: 0.0, houppier, (tige ?: 0.0) + houppier, v[TarifNemeton.V_AERIEN] ?: 0.0)
     }
 
     /** Repli coefficient de forme : V = f·(π/4)·D²·H. */
@@ -288,6 +327,7 @@ object Cubage {
                     else -> volumeForme(dCm, h, contexte.coefficientForme)
                 }
             }
+            TarifCubage.NEMETON -> volumesNemeton(contexte, essence, classe, hauteurTexte).tige
             TarifCubage.AUCUN -> 0.0
         }
     }

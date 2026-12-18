@@ -80,6 +80,25 @@ pour toutes les essences et de D ≤ 0 ou non fini ; alerte « hors domaine » s
 (PEX cubé comme `Pinus_sylvestris`, `correspondance_marculus_ifn.csv` l. 53, `resolution_controle.csv` l. 120 ; pins et chênes supplémentaires) ; recalage des petits arbres (pin sous 25 cm, hêtre sous 10 cm).
 Moteur : `TarifNemeton.kt` l. 74-105 (repli, refus) et 242, 286 (alerte) ; `PaquetNemeton.kt` l. 29-37 (empreinte) ; `datapackage.json` l. 4 (version). La décision reste valable : toujours provisoire (limites 18, 27, 28 du manifeste), toujours non branché à `:app`.
 
+## Note du 2026-12-18 (mission 283) : NEMETON branché à l'application
+
+Les quatre questions de sens de la liste « ce qui reste ouvert » (écrite pour le paquet 0.2.2) sont tranchées par Pascal
+le 2026-12-18 ; la 6 est close (mission 281) ; la 5 est rendue par le modèle choisi : `TarifCubage.NEMETON` est un tarif
+**par essence** du contexte (`tarifsEssence`, stocké par son nom : pas de migration de base).
+
+1. Sortie absente : « — » avec « non fourni par NEMETON pour cette essence », jamais reconstruite ; chaque total sur les
+   seules tiges qui ont la valeur, « sur N sur M » (`VolumesMartelage.SommeSortie`).
+2. Lots d'affouage : T = bois fort tige ; H = bois fort total − bois fort tige ; menu bois non compté ; la part de houppier
+   en % ne s'applique pas (champ grisé comme en EMERGE).
+3. Mention : une ligne sous les volumes de l'écran Statut et dans « À propos », lue dans la version du paquet
+   (`NemetonEmbarque.mentionProvisoire`, absente quand le nom de version ne dit plus « provisoire ») ; pas de marque par
+   arbre ; version du paquet dans le CSV (format 10, colonne `VersionNemeton`) et le `.marsync` (`versionNemeton`) ;
+   l'alerte « hors domaine » est dite à la saisie (avertissement) et exportée (`AlerteNemeton`).
+4. Refus : avertissement non bloquant (texte du paquet tel quel), tige gardée et comptée sans volume, ligne
+   « N tiges sans volume » et motifs à l'écran Statut, volume vide et colonne `Motif` dans les exports.
+
+Preuve : `core/src/test/kotlin/fr/marculus/core/NemetonEcranTest.kt`.
+
 ## Sources
 
 - `pilotage/journal.md` à `0c6b889` : l. 329, 330, 348-351, 353-366, 368, 369, 387, 388, 401.

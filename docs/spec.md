@@ -342,8 +342,11 @@
 
 ## 15. Reste à faire
 
-- 🔜 **Branchement de NEMETON** (cycle 11) : modèle, écran Statut, exports, lots, « À propos », volumes montrés quand une
-  sortie manque, « hauteur impossible » / « non calculé » (kanban, bac à sable ; ADR 0011).
+- ✅ **Branchement de NEMETON** (mission 283, PR en relecture) : tarif NEMETON par essence du contexte, écran Statut
+  (« sur N sur M », « — », « N tiges sans volume » avec motifs, ligne « provisoire »), lots d'affouage (T = bois fort tige,
+  H = total − tige), exports CSV format 10 et `.marsync` (version du paquet, essence utilisée, repli, motif, alerte), « À propos »
+  (ADR 0011, note du 2026-12-18 ; preuve `NemetonEcranTest`). Reste : marque de l'alerte sur la ligne de l'arbre dans l'historique ;
+  avertissement « non calculé » d'EMERGE à la saisie.
 - 🔜 **Monter `terrain`** (épinglé `v0.5.0`) : agent NTRIP obligatoire, versions calendaires de `terrain`.
 - 🔜 **Statut dit combien de tiges EMERGE n'ont pas de volume faute de hauteur** ; **aérien total négatif** des perches très
   élancées (hêtre C 10 cm, H 45 m : −0,00488 m³, journal l. 382-383).
