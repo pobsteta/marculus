@@ -1,63 +1,3966 @@
 {
   "name": "nemeton-tarif",
   "title": "NEMETON — tarif de cubage multi-essences (paquet livrable vers Marculus)",
-  "version": "0.2.2-provisoire",
-  "methodologie": "v2.24",
+  "version": "0.5.1-provisoire",
+  "methodologie": "v2.26",
   "tarif": "v5",
-  "created": "2026-11-27",
+  "created": "2026-11-28",
   "format_numerique": {
     "decimalChar": ".",
     "groupChar": "",
     "encoding": "utf-8",
     "separator": ","
   },
-  "cle_essence": "code_ifn (code ESS IFN 2022, clé de calcul, un code par ligne) ; essence = nom d'essence du dépôt, libellé",
+  "cle_essence": "code_ifn (code ESS IFN 2022, clé de calcul, un code par ligne) ; essence = nom d'essence du dépôt, libellé ; entrée par code IFN (ifn_vers_tarif.csv) ou code Marculus (correspondance_marculus_ifn.csv) : essence_utilisee et niveau_repli accompagnent chaque résultat ; tirages_lot.csv : clé essence = libellé",
+  "regeneration": "Ordre de régénération : modules, puis paquet. 1) .venv/bin/python code/sorties_ifn.py ; 2) .venv/bin/python code/incertitude_lot.py (les modules s'appuient sur le tarif de base, constantes 0.3.0 de paquet_livrable.construire_constantes_base ; ils ne lisent jamais livrable/ ni le paquet 0.4.0) ; 3) .venv/bin/python code/paquet_livrable.py (le paquet lit les résultats publiés des modules : resultats/sorties_ifn/constantes_sorties_ifn.csv, resultats/incertitude_lot/residus.csv, niveau_lot.csv, tirages_lot.csv ; FER par code/souterrain.py, tables par donnees/referentiels/correspondance/ ; 0.5.0 : corrections des petits arbres lues dans resultats/recalage_petits_arbres/unifie/parametres_publies.csv, valeurs reprises de l'ajustement de Pascal, que code/recalage_petits_arbres.py ne réécrit pas). Depuis la racine du dépôt, dans une copie sans livrable/, resultats/sorties_ifn/ ni resultats/incertitude_lot/, cet ordre redonne le paquet à l'octet près (created = date de la version, fixe). code/repli_essences.py n'est pas rejoué : il lit le clone Marculus (hors dépôt) et écrit le référentiel des tables.",
+  "lignes_resolution": "resolution_controle.csv (colonnes code_entree, essence_utilisee, niveau_repli) : une ligne par code des deux tables (ifn_vers_tarif.csv puis correspondance_marculus_ifn.csv) dont l'essence utilisée n'est pas vide (RDV : sans essence, refusé, exclu), telle que rendue par Tarif.sorties ; Marculus y vérifie sa résolution des codes, --verifier la rejoue contre les tables du paquet (table altérée puis rescellée : refusée). jeu_controle.csv reste strictement numérique (contrat 0.3.0).",
+  "sorties": {
+    "V_aerien_total_m3": "m3",
+    "V_bois_fort_total_m3": "m3",
+    "V_bois_fort_tige_m3": "m3",
+    "biomasse_aerienne_t": "t",
+    "carbone_aerien_t": "t",
+    "V_menu_bois_m3": "m3",
+    "biomasse_souterraine_t": "t",
+    "carbone_souterrain_t": "t",
+    "biomasse_totale_t": "t",
+    "carbone_total_t": "t"
+  },
   "essences_non_couvertes": [
+    {
+      "code_ifn": "65",
+      "libelle": "Cèdre de l'Atlas",
+      "motif": "essence non couverte"
+    },
+    {
+      "code_ifn": "66",
+      "libelle": "Cyprès",
+      "motif": "essence non couverte"
+    },
+    {
+      "code_ifn": "67",
+      "libelle": "If",
+      "motif": "essence non couverte"
+    },
     {
       "code_ifn": "68",
       "libelle": "Autre conifère exotique",
       "motif": "essence non couverte"
     },
     {
+      "code_ifn": "69",
+      "libelle": "Genévrier thurifère",
+      "motif": "essence non couverte"
+    },
+    {
       "code_ifn": "75",
       "libelle": "Autre conifère indigène",
       "motif": "essence non couverte"
+    },
+    {
+      "code_ifn": "76",
+      "libelle": "Cèdre du Liban",
+      "motif": "essence non couverte"
     }
   ],
+  "codes_sans_calcul": {
+    "ifn": [
+      "65",
+      "66",
+      "67",
+      "68",
+      "69",
+      "75",
+      "76"
+    ],
+    "marculus": [
+      "CAZ",
+      "CYC",
+      "CRY",
+      "KMA",
+      "CLA",
+      "SQG",
+      "SQV",
+      "CTV",
+      "GET",
+      "GEC",
+      "GEO",
+      "CLE",
+      "RDV",
+      "THU",
+      "TSU",
+      "CEA",
+      "CEL",
+      "CEC",
+      "CEH",
+      "CED",
+      "IFS"
+    ]
+  },
   "ecarts_coherence": [],
+  "rapport_nouveau_ancien": {
+    "version_ancienne": "0.5.0-provisoire",
+    "version_nouvelle": "0.5.1-provisoire",
+    "reference": "resultats/paquet_historique/0.5.0/constantes.csv et jeu_controle.csv (copies à l'octet du paquet 0.5.0, livrable/ au commit f48b5ac ; empreintes du manifeste 0.5.0)",
+    "zone_changee": "aucune : rapport = 1 sur toutes les lignes communes (constantes et jeu de contrôle) et sur la grille ; la 0.5.1 ajoute des lignes (refus de D, arbres hors domaine) et des textes d'alerte, aucune valeur ne change",
+    "classes_D": [
+      "< 7,5",
+      "7,5-10",
+      "10-15",
+      "15-20",
+      "20-25",
+      ">= 25"
+    ],
+    "constantes": {
+      "lignes_anciennes": 359,
+      "absentes": 0,
+      "identiques": 359,
+      "rapport_min": 1.0,
+      "rapport_max": 1.0,
+      "lignes_ajoutees": 0,
+      "modele_ajoute": null
+    },
+    "jeu_controle": {
+      "lignes_anciennes": 3172,
+      "absentes": 0,
+      "identiques": 3172,
+      "rapport_min": 1.0,
+      "rapport_max": 1.0,
+      "lignes_ajoutees": 440,
+      "changees_hors_zone": 0,
+      "par_essence_classe_D": [
+        {
+          "essence": "Abies_alba",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": ">= 25",
+          "n_lignes": 110,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": ">= 25",
+          "n_lignes": 80,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "7,5-10",
+          "n_lignes": 16,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "10-15",
+          "n_lignes": 48,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "15-20",
+          "n_lignes": 32,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "20-25",
+          "n_lignes": 24,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": ">= 25",
+          "n_lignes": 88,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": ">= 25",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": ">= 25",
+          "n_lignes": 50,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": ">= 25",
+          "n_lignes": 110,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": ">= 25",
+          "n_lignes": 80,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": ">= 25",
+          "n_lignes": 110,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": ">= 25",
+          "n_lignes": 110,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": ">= 25",
+          "n_lignes": 110,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "7,5-10",
+          "n_lignes": 20,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "10-15",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "15-20",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "20-25",
+          "n_lignes": 30,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": ">= 25",
+          "n_lignes": 110,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "7,5-10",
+          "n_lignes": 40,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "10-15",
+          "n_lignes": 120,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "15-20",
+          "n_lignes": 80,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "20-25",
+          "n_lignes": 60,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": ">= 25",
+          "n_lignes": 220,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        }
+      ],
+      "par_essence_classe_D_sortie": []
+    },
+    "grille": {
+      "D_cm": "7.5 à 80.0 par 2.5",
+      "H_m": "5.0 à 40.0 par 1",
+      "n_sorties": 123120,
+      "n_changees": 0,
+      "changees_hors_zone": 0,
+      "cas_A3_ancien": 0,
+      "cas_A3_nouveau": 0,
+      "par_essence_classe_D": [
+        {
+          "essence": "Abies_alba",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Abies_alba",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Acer_pseudoplatanus",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "7,5-10",
+          "n_lignes": 144,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "10-15",
+          "n_lignes": 288,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "15-20",
+          "n_lignes": 288,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": "20-25",
+          "n_lignes": 288,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Autres_feuillus",
+          "classe_D": ">= 25",
+          "n_lignes": 3312,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Betula_spec",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Carpinus_betulus",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fagus_sylvatica",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Fraxinus_excelsior",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Larix_decidua",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Picea_abies",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pinus_sylvestris",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Pseudotsuga_menziesii",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "7,5-10",
+          "n_lignes": 360,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "10-15",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "15-20",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": "20-25",
+          "n_lignes": 720,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        },
+        {
+          "essence": "Quercus_spec",
+          "classe_D": ">= 25",
+          "n_lignes": 8280,
+          "n_changees": 0,
+          "rapport_min": 1.0,
+          "rapport_max": 1.0
+        }
+      ],
+      "par_essence_classe_D_sortie": []
+    },
+    "rapport_precedent": {
+      "version_ancienne": "0.4.0-provisoire",
+      "version_nouvelle": "0.5.0-provisoire",
+      "reference": "resultats/paquet_historique/0.4.0/constantes.csv et jeu_controle.csv (copies à l'octet du paquet 0.4.0, livrable/ au commit 59ba197 ; empreintes du manifeste 0.4.0)",
+      "zone_changee": "Pinus_sylvestris D < 25 cm (expansion) ; Fagus_sylvatica D < 10 cm (niveau) ; rapport = 1 ailleurs",
+      "classes_D": [
+        "< 7,5",
+        "7,5-10",
+        "10-15",
+        "15-20",
+        "20-25",
+        ">= 25"
+      ],
+      "constantes": {
+        "lignes_anciennes": 355,
+        "absentes": 0,
+        "identiques": 355,
+        "rapport_min": 1.0,
+        "rapport_max": 1.0,
+        "lignes_ajoutees": 4,
+        "modele_ajoute": "recalage_petits_arbres"
+      },
+      "jeu_controle": {
+        "lignes_anciennes": 3170,
+        "absentes": 0,
+        "identiques": 3031,
+        "rapport_min": 1.0,
+        "rapport_max": 73.272583,
+        "lignes_ajoutees": 2,
+        "changees_hors_zone": 0,
+        "par_essence_classe_D": [
+          {
+            "essence": "Abies_alba",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": ">= 25",
+            "n_lignes": 110,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": ">= 25",
+            "n_lignes": 80,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "7,5-10",
+            "n_lignes": 16,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "10-15",
+            "n_lignes": 48,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "15-20",
+            "n_lignes": 32,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "20-25",
+            "n_lignes": 24,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": ">= 25",
+            "n_lignes": 88,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": ">= 25",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": ">= 25",
+            "n_lignes": 50,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 20,
+            "rapport_min": 1.094003,
+            "rapport_max": 1.094009
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "n_lignes": 110,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": ">= 25",
+            "n_lignes": 80,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": ">= 25",
+            "n_lignes": 110,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": ">= 25",
+            "n_lignes": 110,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 16,
+            "rapport_min": 1.0,
+            "rapport_max": 4.371195
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "n_lignes": 58,
+            "n_changees": 47,
+            "rapport_min": 1.0,
+            "rapport_max": 73.272583
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 32,
+            "rapport_min": 1.0,
+            "rapport_max": 7.46228
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 24,
+            "rapport_min": 1.0,
+            "rapport_max": 1.784647
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "n_lignes": 110,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "7,5-10",
+            "n_lignes": 20,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "10-15",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "15-20",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "20-25",
+            "n_lignes": 30,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": ">= 25",
+            "n_lignes": 110,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "7,5-10",
+            "n_lignes": 40,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "10-15",
+            "n_lignes": 120,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "15-20",
+            "n_lignes": 80,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "20-25",
+            "n_lignes": 60,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": ">= 25",
+            "n_lignes": 220,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          }
+        ],
+        "par_essence_classe_D_sortie": [
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094008
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094008,
+            "rapport_max": 1.094009
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094003,
+            "rapport_max": 1.094008
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_total_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "carbone_total_t",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "carbone_total_t",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 2,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 2,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.951577,
+            "rapport_max": 4.371195
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.578186,
+            "rapport_max": 1.578186
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.578183,
+            "rapport_max": 1.578186
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.578184,
+            "rapport_max": 1.578186
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.57819
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_total_t",
+            "n_lignes": 2,
+            "n_changees": 2,
+            "rapport_min": 1.578184,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 6,
+            "n_changees": 6,
+            "rapport_min": 1.415172,
+            "rapport_max": 1.415173
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 6,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 5,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 5,
+            "n_changees": 5,
+            "rapport_min": 3.071648,
+            "rapport_max": 73.272583
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 6,
+            "n_changees": 6,
+            "rapport_min": 1.415171,
+            "rapport_max": 1.415174
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 6,
+            "n_changees": 6,
+            "rapport_min": 1.415171,
+            "rapport_max": 1.415174
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 6,
+            "n_changees": 6,
+            "rapport_min": 1.415172,
+            "rapport_max": 1.415173
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 6,
+            "n_changees": 6,
+            "rapport_min": 1.415171,
+            "rapport_max": 1.415174
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 6,
+            "n_changees": 6,
+            "rapport_min": 1.415164,
+            "rapport_max": 1.415173
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "carbone_total_t",
+            "n_lignes": 6,
+            "n_changees": 6,
+            "rapport_min": 1.415171,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 1.213599,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 4,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 4.042272,
+            "rapport_max": 7.46228
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 1.213599,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 1.213598,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 1.213599,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 1.213598,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 1.213599,
+            "rapport_max": 1.213601
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "carbone_total_t",
+            "n_lignes": 4,
+            "n_changees": 4,
+            "rapport_min": 1.213599,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.088244,
+            "rapport_max": 1.088245
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 3,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.754723,
+            "rapport_max": 1.784647
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.088244,
+            "rapport_max": 1.088245
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.088245,
+            "rapport_max": 1.088245
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.088244,
+            "rapport_max": 1.088245
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.088244,
+            "rapport_max": 1.088245
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.088244,
+            "rapport_max": 1.088245
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 3,
+            "n_changees": 3,
+            "rapport_min": 1.088244,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 11,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          }
+        ]
+      },
+      "grille": {
+        "D_cm": "7.5 à 80.0 par 2.5",
+        "H_m": "5.0 à 40.0 par 1",
+        "n_sorties": 123120,
+        "n_changees": 2376,
+        "changees_hors_zone": 0,
+        "cas_A3_ancien": 0,
+        "cas_A3_nouveau": 0,
+        "par_essence_classe_D": [
+          {
+            "essence": "Abies_alba",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Abies_alba",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Acer_pseudoplatanus",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "7,5-10",
+            "n_lignes": 144,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "10-15",
+            "n_lignes": 288,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "15-20",
+            "n_lignes": 288,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": "20-25",
+            "n_lignes": 288,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Autres_feuillus",
+            "classe_D": ">= 25",
+            "n_lignes": 3312,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Betula_spec",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Carpinus_betulus",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 360,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fraxinus_excelsior",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Larix_decidua",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Picea_abies",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 288,
+            "rapport_min": 1.0,
+            "rapport_max": 2.626023
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 576,
+            "rapport_min": 1.0,
+            "rapport_max": 10.940566
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 576,
+            "rapport_min": 1.0,
+            "rapport_max": 5.279596
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 576,
+            "rapport_min": 1.0,
+            "rapport_max": 1.800438
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pseudotsuga_menziesii",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "7,5-10",
+            "n_lignes": 360,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "10-15",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "15-20",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": "20-25",
+            "n_lignes": 720,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Quercus_spec",
+            "classe_D": ">= 25",
+            "n_lignes": 8280,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          }
+        ],
+        "par_essence_classe_D_sortie": [
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_total_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.094007,
+            "rapport_max": 1.094007
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "10-15",
+            "sortie": "carbone_total_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "15-20",
+            "sortie": "carbone_total_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": "20-25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Fagus_sylvatica",
+            "classe_D": ">= 25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 36,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 36,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.690079,
+            "rapport_max": 2.626023
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "7,5-10",
+            "sortie": "carbone_total_t",
+            "n_lignes": 36,
+            "n_changees": 36,
+            "rapport_min": 1.578185,
+            "rapport_max": 1.578185
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.300418,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 2.663324,
+            "rapport_max": 10.940566
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.300418,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.300418,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.300418,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.300418,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.300418,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "10-15",
+            "sortie": "carbone_total_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.300418,
+            "rapport_max": 1.415172
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.144732,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 2.565478,
+            "rapport_max": 5.279596
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.144732,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.144732,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.144732,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.144732,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.144732,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "15-20",
+            "sortie": "carbone_total_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.144732,
+            "rapport_max": 1.213599
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.040737,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 72,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.287476,
+            "rapport_max": 1.800438
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.040737,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.040737,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.040737,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.040737,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.040737,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": "20-25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 72,
+            "n_changees": 72,
+            "rapport_min": 1.040737,
+            "rapport_max": 1.088244
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_aerien_total_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_tige_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_bois_fort_total_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "V_menu_bois_m3",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_aerienne_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_souterraine_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "biomasse_totale_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "carbone_aerien_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "carbone_souterrain_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          },
+          {
+            "essence": "Pinus_sylvestris",
+            "classe_D": ">= 25",
+            "sortie": "carbone_total_t",
+            "n_lignes": 828,
+            "n_changees": 0,
+            "rapport_min": 1.0,
+            "rapport_max": 1.0
+          }
+        ]
+      }
+    }
+  },
   "limites_connues": [
-    "Version provisoire (0.2.2-provisoire ; un code IFN par ligne). Clé de calcul : code_ifn = code ESS de l'IFN (nomenclature 2022, donnees/referentiels/ifn/essences_ifn_ess.csv) ; la colonne essence garde le nom d'essence du dépôt comme libellé. L'ADR D5 reste à rédiger sur cette base.",
+    "Version provisoire (0.5.1-provisoire ; un code IFN par ligne). Clé de calcul : code_ifn = code ESS de l'IFN (nomenclature 2022, donnees/referentiels/ifn/essences_ifn_ess.csv) ; la colonne essence garde le nom d'essence du dépôt comme libellé. Entrée de Tarif.sorties : nom d'essence du paquet, code IFN (ifn_vers_tarif.csv) ou code Marculus (correspondance_marculus_ifn.csv) ; la sortie porte essence_utilisee et niveau_repli (règle D5, spec § 4).",
     "Un code IFN par ligne : une essence ou une classe qui couvre plusieurs codes (Quercus_spec : 2 et 3 ; Autres_feuillus : 29 et 49) a une ligne par code, constantes identiques ; clé unique des constantes = (code_ifn, modele, terme) pour les lignes d'essence, (essence, modele, terme) pour les lignes de groupe (feuillu, conifere, tous), dont le code_ifn est vide.",
-    "Quercus_spec : codes IFN 2 et 3 (chênes pédonculé et rouvre). Le code 1 (chêne indifférencié) est une modalité arrêtée en 2005 et n'est pas listé ; les chênes 4 à 8 et 34 ne sont rattachés que par le genre (repli de la spec § 4, à décider avec D5) et ne sont pas dans ce paquet.",
+    "Quercus_spec : codes IFN 2 et 3 (chênes pédonculé et rouvre) dans constantes.csv. Le code 1 (chêne indifférencié) est une modalité arrêtée en 2005 : absent des constantes et du jeu de contrôle, il reste dans ifn_vers_tarif.csv (Quercus_spec, niveau essence) pour être complet ; les chênes 4 à 8 et 34 passent par le genre (ifn_vers_tarif.csv, niveau genre).",
     "Rattachement non univoque, à trancher avec les codes Marculus : code 15 (grand érable : A. pseudoplatanus ET platanoides, Acer_pseudoplatanus) et code 17 (frêne : F. excelsior, oxyphylla ET ornus, Fraxinus_excelsior).",
-    "Les codes IFN rattachés à une essence du tarif par le seul genre (pins, sapins, épicéa de Sitka, mélèzes exotiques, petit érable...) ou à une classe « autres » autre que 29 et 49 ne sont pas dans ce paquet : le repli de la spec § 4 est à appliquer par Marculus, sur décision de Pascal (D5).",
+    "Repli des essences (décision D5, spec § 4 ; mission 021) : un code IFN absent des constantes passe par ifn_vers_tarif.csv (essence calée du même genre, sinon classe « autres ») ; un code Marculus par correspondance_marculus_ifn.csv (genre gardé pour CHK, QPA, ERN, PMY, PMO, PEX, P.N, SCO, SCI, dont le code IFN reste celui de la classe ou vide ; PEX, « Pin » nu, tranché par Pascal le 28/11/2026 : cubé comme Pinus_sylvestris au niveau genre). Seules les constantes des essences calées et de la classe Autres_feuillus sont dans constantes.csv ; un code IFN n'y figure que pour son essence.",
     "Autres feuillus (codes IFN 29 et 49, essence « Autres_feuillus ») : forme moyenne de population du modèle bayésien (mu de resultats/bayes/resume_parametres.csv : a = -0,5493, b = -0,0401, c = -0,1758), incertitude élargie de l'écart entre essences (tau_a, tau_b, tau_c). sigma_log de la classe = le plus grand des six sigma_log des feuillus calés (Betula_spec, 0,2417 ; décision de Pascal du 26/11/2026, et non la moyenne 0,1711) ; domaine = enveloppe des domaines de calage des six feuillus (D 7-87 cm, H 8-37 m ; décision de Pascal du 26/11/2026).",
     "Usage de tau pour les autres feuillus (décision de Pascal du 26/11/2026, ADR 0002 : part paramètre) : tau_a, tau_b et tau_c n'entrent que dans l'intervalle, comme une part commune à tout le lot (elle ne se moyenne pas d'un arbre à l'autre) ; la valeur centrale reste mu (a, b, c) avec la correction sigma^2/2 du sigma retenu (0,2417). Marculus n'ajoute pas tau à la valeur centrale.",
     "Autres feuillus : valeur centrale 1,47 % au-dessus de la 0.2.0 (×1,0147), à cause du sigma maximal retenu (sigma maximal décidé par Pascal le 26/11/2026 ; rapport nouveau / ancien = exp((0,2417^2 - 0,1711^2) / 2) = 1,01468, écriture de ce rapport décidée par Pascal le 27/11/2026). Seule la valeur centrale de la classe change ; les coefficients a, b, c, tau et le domaine sont ceux de la 0.2.0.",
-    "Autres conifères (code_ifn 68, 75) : aucune constante, essence non couverte (voir essences_non_couvertes).",
     "Carbone des résineux : tables_tarif_v5.csv donne carbone_t sur la tige seule ; ce paquet livre le carbone AÉRIEN (biomasse aérienne × fraction de carbone), 0,91 à 1,38 fois carbone_t.",
-    "Pin sylvestre : E(D) < 1 sous 14 cm environ ; le volume aérien total y est inférieur à la tige entière (non livrée). La tige jusqu'à la découpe 7 cm reste inférieure à l'aérien total sur tout le jeu de contrôle, y compris de 7,5 à 14 cm ; tout cas qui ne le serait pas est listé dans la clé ecarts_coherence du manifeste, jamais masqué.",
+    "Pin sylvestre, jusqu'à la 0.4.0 : E(D) < 1 sous 14 cm environ, l'aérien total y était inférieur à la tige entière, et entre 1,30 m et 3 m de hauteur le bois fort tige dépassait l'aérien (D = 10 cm, H = 2 m : rapport 1,043, déclaré dans ecarts_coherence de la 0.4.0). En 0.5.0, l'expansion recalée vaut au moins 1,18 (minimum à D0 = 25 cm) : la tige reste sous l'aérien et ce cas disparaît du jeu de contrôle ; tout cas qui ne serait pas cohérent est listé dans ecarts_coherence, jamais masqué.",
     "D_plafond de E(D) au-delà de la grille du tarif (mélèze, 200 cm) : signifie « sans plafond en pratique » (Pascal, 26/11/2026).",
     "Bois fort des feuillus : fractions f7 arrondies, à 0,13 % près de la table v5 (tables_tarif_v5.csv).",
     "Bois fort tige des résineux = tige jusqu'à la découpe 7 cm (choix du paquet, pas une sortie de la v5).",
     "Bornes de calage des feuillus : celles du v0 arrondies à l'entier, non garanties égales à celles du v5.",
-    "Jeu de contrôle : de D = 7,5 cm (seuil IFN) au D maximal de calage de l'essence (feuillus) ou de la grille (résineux), H > 1,3 m ; sous le D minimal de calage des feuillus c'est une extrapolation de la formule, vérifiée seulement pour la cohérence tige <= bois fort total <= aérien ; extension aux petites hauteurs après la mission 004.",
+    "Jeu de contrôle : de D = 7,5 cm (seuil IFN) au D maximal de calage de l'essence (feuillus) ou de la grille (résineux), H > 1,3 m (sauf les lignes de refus à 1,2 m, valeur vide) ; H < 5 m : alerte hors domaine, valeur rendue ; sous le D minimal de calage des feuillus c'est une extrapolation de la formule, vérifiée seulement pour la cohérence tige <= bois fort total <= aérien ; extension aux petites hauteurs après la mission 004.",
     "Résineux : aucun D maximal de calage propre ; le jeu de contrôle s'arrête à 80 cm (fin de la grille 10-80 cm de la table v5), décision de Pascal du 26/11/2026 ; au-delà de 80 cm le paquet ne garantit rien. Domaine en hauteur = rapport H/D de 40 à 160 (le seuil de la spec est D ≥ 7,5 cm).",
+    "Règle de diamètre (0.5.1, décision de Pascal du 28/11/2026, réponse à Marculus 043, question 2) : D ≤ 0, D NaN ou infini : refus, aucune sortie, clé « refus » (texte « refus : D ≤ 0 ou non fini ») sans exception, comme le refus de H ≤ 1,30 m (valable pour toutes les essences) ; H NaN ou infini est refusé de même. Le jeu de contrôle porte, par code, deux lignes de refus de D (D = 0 et D = -10 cm, H = 20 m, valeur VIDE) ; D non fini ne peut pas s'écrire dans le CSV numérique et n'y figure pas.",
+    "Alerte hors domaine (0.5.1, A8, décision de Pascal du 28/11/2026, question 5, étendue le même jour à tous les critères de dans_domaine) : en plus de H < 5 m, Tarif.sorties rend la clé « alerte » (texte « hors domaine ... », valeur rendue) pour tout ce que dans_domaine juge hors domaine, un texte par motif, séparés par « ; ». Feuillus : D hors de [D_min_calage × 0,9 ; D_max_calage × 1,1] et H hors de [H_min_calage − 2 ; H_max_calage + 2] m (constantes domaine_feuillu de constantes.csv ; sous 5 m, le motif H < 5 m dit déjà l'écart). Résineux : H/D hors de 40 à 160 (HD_min et HD_max). dans_domaine ne teste ni le H/D des feuillus ni le D des résineux (aucun D de calage propre, voir la limite sur le D maximal) : ces deux cas n'ont pas d'alerte. Le jeu de contrôle porte, par essence et par motif, au moins un arbre hors domaine à H ≥ 5 m (feuillus : D à 0,8 × le minimum, D à 1,2 × le maximum, H = 5 m et H = maximum + 5 m ; résineux : H/D = 1,25 × 160 et 0,75 × 40), valeurs rendues, sans colonne nouvelle : --verifier rejoue l'alerte sur chaque ligne. Aucune valeur de volume ne change.",
     "Sapin, mélèze, douglas PROVISOIRES ; infradensités de l'érable, du charme et du bouleau issues de la littérature.",
-    "Sorties hors liste fermée, absentes (créer plus tard, hors mission) : souterrain (spec § 3, à créer), menu bois (se déduit : aérien total - bois fort total).",
-    "Le jeu de contrôle est calculé par les formules du paquet ; il n'est pas indépendant de ces formules, seulement des tables publiées (confrontation faite dans tests/test_paquet_livrable.py).",
-    "Sorties absentes pour Acer_pseudoplatanus (code_ifn 15) : V_bois_fort_tige_m3 (bois fort tige des feuillus : définition de la tige d'un feuillu fourchu à sourcer (décision D3)).",
-    "Sorties absentes pour Autres_feuillus (code_ifn 29 et 49) : V_bois_fort_total_m3 (fractions de découpe 7 cm de la classe non calées, non inventées) ; V_bois_fort_tige_m3 (bois fort tige des feuillus : décision D3) ; biomasse_aerienne_t (infradensité de la classe non sourcée, non inventée) ; carbone_aerien_t (pas de biomasse, donc pas de carbone (infradensité non sourcée)).",
-    "Sorties absentes pour Betula_spec (code_ifn 12) : V_bois_fort_tige_m3 (bois fort tige des feuillus : définition de la tige d'un feuillu fourchu à sourcer (décision D3)).",
-    "Sorties absentes pour Carpinus_betulus (code_ifn 11) : V_bois_fort_tige_m3 (bois fort tige des feuillus : définition de la tige d'un feuillu fourchu à sourcer (décision D3)).",
-    "Sorties absentes pour Fagus_sylvatica (code_ifn 9) : V_bois_fort_tige_m3 (bois fort tige des feuillus : définition de la tige d'un feuillu fourchu à sourcer (décision D3)).",
-    "Sorties absentes pour Fraxinus_excelsior (code_ifn 17) : V_bois_fort_tige_m3 (bois fort tige des feuillus : définition de la tige d'un feuillu fourchu à sourcer (décision D3)).",
-    "Sorties absentes pour Quercus_spec (code_ifn 2 et 3) : V_bois_fort_tige_m3 (bois fort tige des feuillus : définition de la tige d'un feuillu fourchu à sourcer (décision D3)).",
-    "Sorties absentes pour Abies_alba (code_ifn 61) : V_bois_fort_total_m3 (bois fort total des résineux : à vérifier (spec § 3)).",
-    "Sorties absentes pour Larix_decidua (code_ifn 63) : V_bois_fort_total_m3 (bois fort total des résineux : à vérifier (spec § 3)).",
-    "Sorties absentes pour Picea_abies (code_ifn 62) : V_bois_fort_total_m3 (bois fort total des résineux : à vérifier (spec § 3)).",
-    "Sorties absentes pour Pinus_sylvestris (code_ifn 52) : V_bois_fort_total_m3 (bois fort total des résineux : à vérifier (spec § 3)).",
-    "Sorties absentes pour Pseudotsuga_menziesii (code_ifn 64) : V_bois_fort_total_m3 (bois fort total des résineux : à vérifier (spec § 3)).",
+    "Règle de hauteur (décision de Pascal du 27/11/2026) : H <= 1,30 m (constante H_refus) : refus, aucune sortie, sans exception ; 1,30 m < H < 5 m (constante H_min_domaine) : volume rendu AVEC l'alerte « hors domaine » (extrapolation, non vérifiée sur le terrain) ; H >= 5 m : inchangé. Tarif.sorties rend alors une clé « refus » (sans sortie chiffrée) ou une clé « alerte » (« hors domaine ») ; le jeu de contrôle porte des arbres de 2 à 5 m (valeurs rendues) et un arbre par code à H = 1,2 m dont la valeur est VIDE (refus). Au-dessus de 5 m, rapport nouveau / ancien = 1,000 sur tout le jeu de contrôle.",
+    "Le jeu de contrôle est calculé par les formules du paquet ; il n'est pas indépendant de ces formules, seulement des tables publiées et des modules 019, 021, 023, 025 (confrontation faite dans tests/test_paquet_livrable.py).",
+    "Rapport 0.4.0 / 0.3.0 = 1 exactement sur toutes les lignes de 0.3.0 (constantes et jeu de contrôle) : la 0.4.0 n'ajoutait que des lignes. Rapport 0.5.0 / 0.4.0 : clé rapport_nouveau_ancien du manifeste (constantes, jeu de contrôle, par essence et classe de D, grille D 7,5-80 cm × H 5-40 m) ; = 1 partout hors du pin de D < 25 cm et du hêtre de D < 10 cm.",
+    "Menu bois du pin sylvestre SURESTIMÉ ×2 à ×4 (x2 à x4) au-delà de 20 cm (NEMETON / mesuré EFM, moitié contrôle : 2,1 de 20 à 30 cm, 3,1 de 30 à 40 cm, 3,48 de 40 à 50 cm, 3,87 de 50 à 60 cm (n = 2)) ; contrôle en partie circulaire (EFM a servi à l'expansion des résineux) ; l'écart vient de l'aérien publié (expansion E(D)), non de la part de grosses branches (bois fort total du pin 0,95-0,99) ; publié tel quel, renvoyé au recalage 017 (resultats/sorties_ifn/LISEZMOI.md ; décision de l'orchestrateur par délégation du 27/11/2026 : dire et montrer). Le recalage 017 (0.5.0) ne le corrige pas : il ne touche que D < 25 cm, où il AUGMENTE l'aérien (voir la limite du menu bois du pin recalé) ; au-dessus de 25 cm, ce constat de la 0.4.0 est inchangé.",
+    "Bois fort tige des feuillus (décision D3) : axe principal du sol à la découpe 7 cm en suivant une seule branche maîtresse, = (1 − g) × bois fort total ; g calée sur la moitié calage EFM pour le hêtre, les chênes, l'épicéa et le pin ; TRANSFERT de la forme du groupe pour les 8 autres essences et la classe (source de la ligne), contrôlé seulement d'une essence calée à l'autre (erreur de l'ordre de 1-2 %) ; H n'entre pas dans g.",
+    "Autres feuillus (codes 29, 49) : bois fort total par REPLI CLASSE (fraction de découpe 7 cm commune à tous les feuillus, ligne « _tous » de resultats/tarif_v5/fractions_decoupe.csv, sans correction de pente ; modèle fraction_decoupe_repli_classe), puis tige et menu bois par la part de grosses branches poolée (décision de l'orchestrateur par délégation du 27/11/2026).",
+    "Souterrain (ADR 0003) : (FER − 1) × aérien, FER = 1,28 feuillus, 1,30 résineux (IGN, IGD 2010, d'après CARBOFOR 2004, seconde main) ; carbone souterrain = (FER − 1) × carbone aérien (même fraction de carbone que l'aérien). INCERTITUDE DU FER NON CHIFFRÉE (aucune source lue n'en donne) : elle n'est ni dans l'intervalle du lot ni ailleurs. Présence de la souche dans le FER non vérifiée (rapport CARBOFOR non lu). Classe Autres_feuillus : pas de biomasse, donc pas de souterrain.",
+    "Incertitude au lot (ADR 0002 et amendements) : formules de Tarif.intervalle_lot, mêmes que code/incertitude_lot.py ; sorties prises en charge : V_aerien_total_m3, biomasse_aerienne_t, carbone_aerien_t (pas les autres sorties du § 3) ; tirages_lot.csv : S = 2 000 tirages conjoints (graine 2026), clé essence = libellé du paquet (colonne essence de constantes.csv) ou groupe (feuillu, conifere, tous).",
+    "Niveau du lot (ADR 0002, amendement 7) PROVISOIRE et CIRCULAIRE : τ = 0,050 (feuillus, 291 lots EFM) et 0,041 (résineux, 518 lots EFM, tige à 7 cm), estimés sur les lots qui servent au contrôle de couverture ; amendement RATIFIÉ par Pascal (fusion de la PR #12 le 27/11/2026, pilotage/journal.md l. 292 ; ajout daté en fin de docs/adr/0002-incertitude-livree.md), valeurs de τ restant provisoires.",
+    "A7 NON TESTABLE : aucun jeu de lots réels d'un même site, non circulaire, n'est nommé ; la couverture à 90 % (0,93 sur les lots EFM de hêtre et de chênes) est circulaire et ne valide rien (resultats/incertitude_lot/LISEZMOI.md).",
+    "Valeur centrale d'un lot = somme des sorties du paquet ; l'intervalle n'est pas centré sur elle : la moyenne simulée est 0,6 à 2,5 % plus basse pour les feuillus (résidu σ_eff sans exp(σ²/2), amendement 2), 0 pour les résineux. Biais de niveau EFM / tarif (chênes −6,6 %, frêne −13,5 %, érable −16 %, bouleau −17 %) hors de l'intervalle (décision du 27/11, RATIFIÉE par Pascal avec la fusion de la PR #12 le 27/11/2026 : « limites EFM / tarif », pilotage/journal.md l. 292).",
+    "σ_eff PROVISOIRE pour l'érable, le bouleau, le charme (poolé des feuillus, moins de 30 arbres) et les autres feuillus (le plus grand des six) ; effet site de la densité 0,04 (loi a priori, non estimée) ; sd_rho estimé sur feuillus, appliqué aux résineux ; fraction de carbone sans incertitude.",
+    "σ_eff et τ sont lus au paquet arrondis à 4 décimales (resultats/incertitude_lot/residus.csv et niveau_lot.csv) : l'intervalle d'un lot calculé par Tarif.intervalle_lot s'écarte de celui du module 023 (code/incertitude_lot.py, valeurs non arrondies) de 0,08 % au plus.",
+    "Version 0.5.0-provisoire : corrections des petits arbres de la mission 017 (modèle recalage_petits_arbres de constantes.csv, charnière h(D, Dc) = max(0, ln(Dc / D)), nulle au-dessus de Dc) ; paramètres de l'ajustement réel de Pascal du 27/11/2026 (moitié calage du jeu unifié), versés dans resultats/recalage_petits_arbres/unifie/parametres.csv (l. 12 à 15 : c_expansion et D0_expansion du pin, c_niveau et D_charniere_niveau du hêtre), identiques à la sortie console (sortie_console_pascal_2026-11-27_v2.txt:4) : GELÉS le 28/11/2026 (décision de Pascal, pilotage/journal.md l. 384), vérifiés identiques aux valeurs du paquet. Le paquet reste provisoire (0.5.1-provisoire) pour le reste (τ du niveau du lot, A7, sapin, mélèze, douglas). Méthodologie : v2.26 (documents/methodologie/TARIF_NEMETON_v2.26.pdf), qui décrit ce recalage.",
+    "Pin sylvestre RECALÉ sous 25 cm : E(D) × exp(0,378975 · ln(25 / D)) pour D < 25 cm (182 pins de calage, D de 9,6 à 24,9 cm ; aérien × 1,58 à 7,5 cm, × 1,42 à 10 cm, × 1,21 à 15 cm, × 1,04 à 22,5 cm). La tige, le bois fort tige et le bois fort total sont inchangés ; l'aérien et ce qui en découle (menu bois, biomasse, carbone, souterrain) changent. A6 (moitié contrôle, 5-10 m, n = 14) : médiane |ln(V / V cubé)| 0,401 -> 0,058 contre 0,087 pour EMERGE (NEMETON mieux).",
+    "Pin sylvestre sous 9,6 cm : EXTRAPOLATION de la forme ln(D0 / D) (D minimal des pins de calage : 9,6 cm, parametres_publies.csv) ; non validée par des mesures. Le contrôle qui juge le recalage est la moitié contrôle de l'ajustement unifié de Pascal (n = 14 pins de 5-10 m, sortie_console_pascal_2026-11-27_v2.txt:10 et 14) ; la plage de D de ces 14 pins n'est pas dans la sortie versée (les chiffres du dépôt, n = 10, ne jugent rien : resultats/recalage_petits_arbres/LISEZMOI.md).",
+    "Pin sylvestre sous 25 cm, menu bois : multiplié par 1,3 à 10,9 par le recalage sur la grille H >= 5 m (jusqu'à × 73 dans le jeu de contrôle à H < 5 m, hors domaine, où il était presque nul) : en 0.4.0, le menu bois était presque nul parce que l'aérien dépassait à peine tige / (1 − g) (aucun cas où le bois fort total était plafonné à l'aérien) ; non contrôlé sur des mesures de menu bois des petits pins.",
+    "Hêtre RECALÉ sous 10 cm (niveau du hêtre, c_niveau) : toutes les sorties × exp(0,312314 · ln(10 / D)) pour D < 10 cm (208 hêtres de calage de 7,5 à 9,9 cm (D observé) ; × 1,094 à 7,5 cm). A6 (moitié contrôle, 5-10 m) : 0,143 -> 0,078 contre 0,117 (n = 20), dans le domaine 0,077 contre 0,089 (n = 14) : NEMETON mieux.",
+    "Épicéa NON recalé : au contrôle de 5-10 m (n = 24), EMERGE un peu meilleur (0,1063 contre 0,1057) ; la correction de profil des résineux est ajustée mais NON appliquée (décision de Pascal du 27/11/2026 : elle dégrade le contrôle) ; sapin, mélèze, douglas non recalés non plus.",
+    "Autres pins (codes IFN 51, 53 à 60 et 77 ; codes Marculus des pins au niveau genre, dont P.M, P.O, P.A, PCO, PEX) : repliés au genre sur Pinus_sylvestris (règle D5), ils reçoivent la MÊME correction sous 25 cm, calée sur le seul pin sylvestre ; décision de Pascal du 27/11/2026 (sans contrôle propre à ces espèces). Le hêtre (code 9, HET) n'est le repli d'aucune autre essence.",
+    "Contrôle CONSOMMÉ pour le sapin et l'épicéa : la moitié contrôle de 5-10 m a servi à juger (et rejeter) la correction de profil ; elle ne peut plus valider seule une nouvelle correction (mission 029). Pin et hêtre : jugés sur la moitié contrôle (arbres EFM indépendants, jamais au calage) ; érable, mélèze, chênes non jugés (n < 10).",
+    "--verifier recalcule le jeu de contrôle des seules constantes à la tolérance 1e-6 relative + 1e-7 absolue (arrondi du jeu à 8 décimales) : une altération d'un coefficient de correction au-delà de la 6e décimale n'est PAS vue par ce recalcul (mesuré, empreintes refaites : c_expansion + 1e-6 et c_niveau + 5e-6 passent ; + 2e-6 et + 1e-5 sont vus), alors que les valeurs gelées sont écrites à 6 décimales. Seule l'empreinte SHA-256 de constantes.csv au manifeste garde leur écriture exacte ; une implémentation (Marculus) qui recopie ces coefficients doit les comparer au texte, pas au seul jeu de contrôle.",
+    "Bornes de l'intervalle d'un lot par Monte-Carlo : une autre implémentation (Marculus) ne retrouve pas les bornes à l'arrondi, mais à la tolérance de lots_controle (tolerance_bornes_rel) ; valeur centrale, espérance, part paramètre et part résiduelle sont exactes (sans tirage de résidu) et se vérifient à l'arrondi (tolerance_exacte_rel).",
+    "Sorties absentes pour Autres_feuillus (code_ifn 29 et 49) : biomasse_aerienne_t (faute d'infradensité sourcée pour la classe : non inventée) ; carbone_aerien_t (faute de biomasse (infradensité non sourcée), pas de carbone) ; biomasse_souterraine_t (faute de biomasse aérienne, pas de souterrain) ; carbone_souterrain_t (faute de carbone aérien, pas de souterrain) ; biomasse_totale_t (faute de biomasse aérienne) ; carbone_total_t (faute de carbone aérien).",
+    "Autres conifères (Autres_coniferes, code_ifn 65 ; 66 ; 67 ; 68 ; 69 ; 75 ; 76) : aucune constante, essence non couverte, sans calcul (voir essences_non_couvertes et codes_sans_calcul).",
+    "Codes Marculus sans calcul : 21 (CAZ, CYC, CRY, KMA, CLA, SQG, SQV, CTV, GET, GEC, GEO, CLE, RDV, THU, TSU, CEA, CEL, CEC, CEH, CED, IFS) : 20 en classe Autres_coniferes (aucune constante au paquet, décision de Pascal du 26/11/2026) et RDV (résineux non précisé, sans code IFN, à trancher par Pascal) ; Tarif.sorties les refuse (clé refus, sans exception). Codes IFN sans calcul (classe Autres_coniferes) : 65 ; 66 ; 67 ; 68 ; 69 ; 75 ; 76 (clé codes_sans_calcul du manifeste).",
+    "Résineux hors domaine dont la tige dépasserait l'aérien (cas du pin (10 ; 2) jusqu'à la 0.4.0) : Tarif.sorties rend les sorties du paquet, la clé alerte et une clé incoherence, sans bois fort total ni menu bois (décision de l'orchestrateur par délégation du 27/11/2026) ; aucun cas en 0.5.0 sur le jeu de contrôle.",
     "Écarts de cohérence constatés dans le jeu de contrôle : 0 cas (clé ecarts_coherence du manifeste)."
   ],
   "resources": [
@@ -66,7 +3969,7 @@
       "path": "constantes.csv",
       "format": "csv",
       "mediatype": "text/csv",
-      "hash": "sha256:b724ee83267c373402af40b1bee574ed471e797a45b687cee44b100b0882cf8a",
+      "hash": "sha256:a6a28b238e913fa45363976518a9c4b2df08ec8ca852483838e6709927ace189",
       "schema": {
         "fields": [
           {
@@ -105,7 +4008,7 @@
       "path": "jeu_controle.csv",
       "format": "csv",
       "mediatype": "text/csv",
-      "hash": "sha256:0b06dd1f39ff22d608fcfc4879679fc5c9dbda6d42530c42fedea9412e731341",
+      "hash": "sha256:6d33ea7d003683eff4a0418c45df91107077d76a8091276cc0a2d376ac35335a",
       "schema": {
         "fields": [
           {
@@ -134,6 +4037,232 @@
           },
           {
             "name": "unite",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tirages_lot",
+      "path": "tirages_lot.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "hash": "sha256:99dcc20437407d6b2a28e66cd198ec62a4a79949a0fccde505c58756140764e5",
+      "schema": {
+        "fields": [
+          {
+            "name": "tirage",
+            "type": "integer"
+          },
+          {
+            "name": "essence",
+            "type": "string"
+          },
+          {
+            "name": "terme",
+            "type": "string"
+          },
+          {
+            "name": "valeur",
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ifn_vers_tarif",
+      "path": "ifn_vers_tarif.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "hash": "sha256:525e04522df4fb4b4aca1d4519aa9b3443460678dbc9110f4a9b71dbc5b9f174",
+      "schema": {
+        "fields": [
+          {
+            "name": "code_ifn",
+            "type": "string"
+          },
+          {
+            "name": "libelle",
+            "type": "string"
+          },
+          {
+            "name": "essence_tarif",
+            "type": "string"
+          },
+          {
+            "name": "niveau",
+            "type": "string"
+          },
+          {
+            "name": "source",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "correspondance_marculus_ifn",
+      "path": "correspondance_marculus_ifn.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "hash": "sha256:96a0cd28d2b528d4e5a207b7aee5004f037d051993dd91469f54616dbae9335c",
+      "schema": {
+        "fields": [
+          {
+            "name": "code_marculus",
+            "type": "string"
+          },
+          {
+            "name": "libelle",
+            "type": "string"
+          },
+          {
+            "name": "code_ifn",
+            "type": "string"
+          },
+          {
+            "name": "motif",
+            "type": "string"
+          },
+          {
+            "name": "essence_tarif",
+            "type": "string"
+          },
+          {
+            "name": "niveau",
+            "type": "string"
+          },
+          {
+            "name": "douteux",
+            "type": "string"
+          },
+          {
+            "name": "source",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "lot_controle",
+      "path": "lot_controle.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "hash": "sha256:10f0ae363f30843cd0b186d519c37c6ff160447dd6b9fa8749f96a48ac4dc21b",
+      "schema": {
+        "fields": [
+          {
+            "name": "lot",
+            "type": "string"
+          },
+          {
+            "name": "sortie",
+            "type": "string"
+          },
+          {
+            "name": "unite",
+            "type": "string"
+          },
+          {
+            "name": "n_arbres",
+            "type": "integer"
+          },
+          {
+            "name": "S",
+            "type": "integer"
+          },
+          {
+            "name": "graine",
+            "type": "integer"
+          },
+          {
+            "name": "niveau",
+            "type": "number"
+          },
+          {
+            "name": "valeur_centrale",
+            "type": "number"
+          },
+          {
+            "name": "esperance_lot",
+            "type": "number"
+          },
+          {
+            "name": "part_parametre",
+            "type": "number"
+          },
+          {
+            "name": "part_residuelle",
+            "type": "number"
+          },
+          {
+            "name": "borne_basse",
+            "type": "number"
+          },
+          {
+            "name": "borne_haute",
+            "type": "number"
+          },
+          {
+            "name": "tolerance_exacte_rel",
+            "type": "number"
+          },
+          {
+            "name": "tolerance_bornes_rel",
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "lot_controle_arbres",
+      "path": "lot_controle_arbres.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "hash": "sha256:a0249a55ee2f2fbe3de15c0fa56002c42b2e06c6917845a4b37973efb705b08d",
+      "schema": {
+        "fields": [
+          {
+            "name": "lot",
+            "type": "string"
+          },
+          {
+            "name": "code_ifn",
+            "type": "string"
+          },
+          {
+            "name": "D_cm",
+            "type": "number"
+          },
+          {
+            "name": "H_m",
+            "type": "number"
+          },
+          {
+            "name": "nombre",
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "resolution_controle",
+      "path": "resolution_controle.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "hash": "sha256:7b0377b44404a87788703cf4f3818f81ab88d10ba60151db8220cbc82ada5656",
+      "schema": {
+        "fields": [
+          {
+            "name": "code_entree",
+            "type": "string"
+          },
+          {
+            "name": "essence_utilisee",
+            "type": "string"
+          },
+          {
+            "name": "niveau_repli",
             "type": "string"
           }
         ]
