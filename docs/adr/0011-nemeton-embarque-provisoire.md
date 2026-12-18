@@ -77,8 +77,8 @@ Un ADR ou une ligne datée ajoutée ici (règle du sommier) rendra chaque répon
 Le paquet embarqué passe de `0.2.2-provisoire` à `0.5.1-provisoire` (`tarif-nemeton` `origin/main` 1faaf49 ; six fichiers
 copiés octet pour octet, empreintes du brief du 2026-11-28 vérifiées). Ce qui a changé : 10 sorties au lieu de 5 ; refus de H ≤ 1,30 m
 pour toutes les essences et de D ≤ 0 ou non fini ; alerte « hors domaine » sur D, H et H/D ; repli D5 lu dans les tables du paquet
-(PEX cubé comme `Pinus_sylvestris`, pins et chênes supplémentaires) ; recalage des petits arbres (pin sous 25 cm, hêtre sous 10 cm).
-La décision reste valable : toujours provisoire (limites 18, 27, 28 du manifeste), toujours non branché à `:app`.
+(PEX cubé comme `Pinus_sylvestris`, `correspondance_marculus_ifn.csv` l. 53, `resolution_controle.csv` l. 120 ; pins et chênes supplémentaires) ; recalage des petits arbres (pin sous 25 cm, hêtre sous 10 cm).
+Moteur : `TarifNemeton.kt` l. 74-105 (repli, refus) et 242, 286 (alerte) ; `PaquetNemeton.kt` l. 29-37 (empreinte) ; `datapackage.json` l. 4 (version). La décision reste valable : toujours provisoire (limites 18, 27, 28 du manifeste), toujours non branché à `:app`.
 
 ## Sources
 

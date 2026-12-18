@@ -6,13 +6,10 @@ import java.security.MessageDigest
 object PaquetDeTest {
     const val VERSION = "0.5.1-provisoire"
 
-    /** Tolérance retenue : max(1e-6 relatif, demi-unité de la 8e décimale). Mesurée sur jeu_controle.csv le 2026-11-27 : 927 valeurs à 8 décimales, 94 à 7, 11 à 6 (zéros finaux omis) ; 1e-6 relatif seul ne couvre pas l'arrondi des valeurs inférieures à 0,005. */
+    /** Tolérance retenue : max(1e-6 relatif, demi-unité de la 8e décimale). Remesurée sur les 3 612 lignes de jeu_controle.csv (paquet 0.5.1) le 2026-12-18 : 3 570 valeurs chiffrées, dont 3 227 à 8 décimales, 305 à 7, 34 à 6, 4 à 5 (zéros finaux omis), 42 refus à valeur vide ; l'écart maximal d'arrondi du jeu est donc 5e-9. Le paquet annonce 1e-6 relatif + 1e-7 absolu (limite 40 du manifeste) : Marculus reste plus strict ; 1e-6 relatif seul ne couvre pas l'arrondi des valeurs inférieures à 0,005. */
     const val TOL_RELATIVE = 1e-6
     const val TOL_ABSOLUE = 5.0001e-9
 
-    /** Tolérance du paquet 0.5.1 (limite 40 du manifeste, `--verifier`) : 1e-6 relatif + 1e-7 absolu. */
-    const val TOL_PAQUET_RELATIVE = 1e-6
-    const val TOL_PAQUET_ABSOLUE = 1e-7
 
     private fun octets(nom: String): ByteArray =
         PaquetDeTest::class.java.getResourceAsStream("/nemeton/$nom")?.use { it.readBytes() }

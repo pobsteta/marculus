@@ -151,20 +151,20 @@
 
 ### 5.6 NEMETON ⏸
 
-- Le **moteur du tarif NEMETON** est dans `:core` (`core/.../nemeton/`) : paquet **`0.5.1-provisoire`**
+- Le **moteur du tarif NEMETON** est dans `:core` (`core/src/main/kotlin/fr/marculus/core/nemeton/`) : paquet **`0.5.1-provisoire`**
   (`core/src/main/resources/nemeton/datapackage.json` l. 4-5, méthodologie v2.26), 359 constantes, jeu de contrôle de
   3 612 lignes, 10 sorties (aérien, bois fort total et tige, menu bois, biomasse et carbone aériens, souterrains et
   totaux). Il **refuse** un paquet dont l'empreinte SHA-256 de `constantes.csv` ne correspond pas
-  (`PaquetNemeton.kt`). Mission 281 (temps 1) : remplace le `0.2.2-provisoire` des missions 038-039 (PR #87).
-  Les 3 612 cas du jeu sont recalculés à la tolérance `max(1e-6 relatif, 5,0001e-9 absolu)` (`PaquetDeTest.kt`),
+  (`PaquetNemeton.kt` l. 29-37). Mission 281 (temps 1) : remplace le `0.2.2-provisoire` des missions 038-039 (PR #87).
+  Les 3 612 cas du jeu sont recalculés à la tolérance `max(1e-6 relatif, 5,0001e-9 absolu)` (`PaquetDeTest.kt` l. 9-11),
   plus stricte que celle du paquet (1e-6 relatif + 1e-7 absolu, limite 40 du manifeste).
 - **Refus (aucune valeur, texte du paquet rendu, pas d'exception)** : essence non couverte (Autres conifères, RDV), D ≤ 0
   ou non fini, H ≤ 1,30 m ou non fini **pour toutes les essences** (plus de bande à 1,301 m des résineux : écarts 1 et
   2 du brief du 2026-11-28). **Alerte « hors domaine » (valeurs calculées)** : H < 5 m ; feuillus, D et H hors du
   domaine de calage ; résineux, H/D hors de 40 à 160 ; un texte par motif, séparés par « ; »
-  (`TarifNemeton.kt`, `SortiesNemeton.alerte`). **Repli D5** (genre, puis classe « autres ») lu dans
+  (`TarifNemeton.kt` l. 74-105 (repli, refus), 242 et 286 (motifs d'alerte), 388-396 (textes), `SortiesNemeton.kt` l. 19-20). **Repli D5** (genre, puis classe « autres ») lu dans
   `ifn_vers_tarif.csv` et `correspondance_marculus_ifn.csv` ; l'essence utilisée et le niveau de repli accompagnent
-  chaque résultat. Brief : `~/dev/briefs/vers-marculus/2026-11-28-reponse-marculus-paquet-0-5.md`.
+  chaque résultat. `ifn_vers_tarif.csv` l. 43 (pin maritime) et `correspondance_marculus_ifn.csv` l. 53 (PEX). Brief : `~/dev/briefs/vers-marculus/2026-11-28-reponse-marculus-paquet-0-5.md`.
 - **Pas branché** (temps 2 de la mission 281, après les réponses de Pascal) : aucun fichier de `:app` ni de `:data` n'appelle `TarifNemeton` ni `PaquetNemeton` (`grep -rl`, vide).
   Le résultat reste **provisoire** tant que le paquet l'est. Le branchement (écran, exports, lots, « À propos ») est le
   cycle 11 (§ 15). Décision : ADR 0011 (`docs/adr/0011-nemeton-embarque-provisoire.md`, PR #98 `178275d`, fusionnée sur `main`).
