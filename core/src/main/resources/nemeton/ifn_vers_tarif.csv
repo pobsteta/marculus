@@ -1,0 +1,69 @@
+code_ifn,libelle,essence_tarif,niveau,source
+1,Chêne indifférencié,Quercus_spec,essence,essences_ifn_ess.csv l. 15 ; modalité arrêtée en 2005 (le paquet n'a pas de code 1)
+2,Chêne pédonculé,Quercus_spec,essence,essences_ifn_ess.csv l. 16
+3,Chêne rouvre,Quercus_spec,essence,essences_ifn_ess.csv l. 17
+4,Chêne rouge d'Amérique,Quercus_spec,genre,essences_ifn_ess.csv l. 18 ; D5 : essence calée du même genre (Quercus)
+5,Chêne pubescent,Quercus_spec,genre,essences_ifn_ess.csv l. 19 ; D5 : essence calée du même genre (Quercus)
+6,Chêne vert,Quercus_spec,genre,essences_ifn_ess.csv l. 20 ; D5 : essence calée du même genre (Quercus)
+7,Chêne tauzin,Quercus_spec,genre,essences_ifn_ess.csv l. 21 ; D5 : essence calée du même genre (Quercus)
+8,Chêne-liège,Quercus_spec,genre,essences_ifn_ess.csv l. 22 ; D5 : essence calée du même genre (Quercus)
+9,Hêtre,Fagus_sylvatica,essence,essences_ifn_ess.csv l. 23
+10,Châtaignier,Autres_feuillus,classe,essences_ifn_ess.csv l. 24 ; D5 : classe « autres »
+11,Charme,Carpinus_betulus,essence,essences_ifn_ess.csv l. 25
+12,Bouleau,Betula_spec,essence,essences_ifn_ess.csv l. 26
+13,Grand aulne,Autres_feuillus,classe,essences_ifn_ess.csv l. 27 ; D5 : classe « autres »
+14,Robinier faux acacia,Autres_feuillus,classe,essences_ifn_ess.csv l. 28 ; D5 : classe « autres »
+15,Grand érable,Acer_pseudoplatanus,genre,essences_ifn_ess.csv l. 29 ; D5 : rattachement par le genre (Acer pseudoplatanus ou platanoides)
+16,Micocoulier,Autres_feuillus,classe,essences_ifn_ess.csv l. 30 ; D5 : classe « autres »
+17,Frêne,Fraxinus_excelsior,genre,essences_ifn_ess.csv l. 31 ; D5 : rattachement par le genre (Fraxinus excelsior ou oxyphylla ou ornus)
+18,Orme,Autres_feuillus,classe,essences_ifn_ess.csv l. 32 ; D5 : classe « autres »
+19,Peuplier cultivé,Autres_feuillus,classe,essences_ifn_ess.csv l. 33 ; D5 : classe « autres »
+20,Tilleul,Autres_feuillus,classe,essences_ifn_ess.csv l. 34 ; D5 : classe « autres »
+21,Petit érable,Acer_pseudoplatanus,genre,essences_ifn_ess.csv l. 35 ; D5 : essence calée du même genre (Acer)
+22,Cerisier ou merisier,Autres_feuillus,classe,essences_ifn_ess.csv l. 36 ; D5 : classe « autres »
+23,Autre fruitier,Autres_feuillus,classe,essences_ifn_ess.csv l. 37 ; D5 : classe « autres »
+24,Tremble,Autres_feuillus,classe,essences_ifn_ess.csv l. 38 ; D5 : classe « autres »
+25,Saule,Autres_feuillus,classe,essences_ifn_ess.csv l. 39 ; D5 : classe « autres »
+26,Platane,Autres_feuillus,classe,essences_ifn_ess.csv l. 40 ; D5 : classe « autres »
+27,Noyer,Autres_feuillus,classe,essences_ifn_ess.csv l. 41 ; D5 : classe « autres »
+28,Olivier,Autres_feuillus,classe,essences_ifn_ess.csv l. 42 ; D5 : classe « autres »
+29,Autre feuillu exotique,Autres_feuillus,classe,essences_ifn_ess.csv l. 43 ; D5 : classe « autres »
+31,Noisetier,Autres_feuillus,classe,essences_ifn_ess.csv l. 44 ; D5 : classe « autres »
+32,Charme-houblon,Autres_feuillus,classe,essences_ifn_ess.csv l. 45 ; D5 : classe « autres »
+33,Peuplier non cultivé,Autres_feuillus,classe,essences_ifn_ess.csv l. 46 ; D5 : classe « autres »
+34,Chêne chevelu,Quercus_spec,genre,essences_ifn_ess.csv l. 47 ; D5 : essence calée du même genre (Quercus)
+36,Eucalyptus,Autres_feuillus,classe,essences_ifn_ess.csv l. 48 ; D5 : classe « autres »
+37,Aulne vert,Autres_feuillus,classe,essences_ifn_ess.csv l. 49 ; D5 : classe « autres »
+38,Grand cytise (aubour),Autres_feuillus,classe,essences_ifn_ess.csv l. 50 ; D5 : classe « autres »
+39,Cornouiller mâle,Autres_feuillus,classe,essences_ifn_ess.csv l. 51 ; D5 : classe « autres »
+40,Arbousier,Autres_feuillus,classe,essences_ifn_ess.csv l. 52 ; D5 : classe « autres »
+41,Alisier torminal,Autres_feuillus,classe,essences_ifn_ess.csv l. 53 ; D5 : classe « autres »
+42,Tulipier de Virginie,Autres_feuillus,classe,essences_ifn_ess.csv l. 54 ; D5 : classe « autres »
+49,Autre feuillu indigène,Autres_feuillus,classe,essences_ifn_ess.csv l. 55 ; D5 : classe « autres »
+51,Pin maritime,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 56 ; D5 : essence calée du même genre (Pinus)
+52,Pin sylvestre,Pinus_sylvestris,essence,essences_ifn_ess.csv l. 57
+53,Pin laricio,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 58 ; D5 : essence calée du même genre (Pinus)
+54,Pin noir,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 59 ; D5 : essence calée du même genre (Pinus)
+55,Pin pignon,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 60 ; D5 : essence calée du même genre (Pinus)
+56,Pin Weymouth,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 61 ; D5 : essence calée du même genre (Pinus)
+57,Pin d'Alep,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 62 ; D5 : essence calée du même genre (Pinus)
+58,Pin à crochets,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 63 ; D5 : essence calée du même genre (Pinus)
+59,Pin cembro,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 64 ; D5 : essence calée du même genre (Pinus)
+60,Pin mugo,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 65 ; D5 : essence calée du même genre (Pinus)
+61,Sapin pectiné,Abies_alba,essence,essences_ifn_ess.csv l. 66
+62,Épicéa commun,Picea_abies,essence,essences_ifn_ess.csv l. 67
+63,Mélèze d'Europe,Larix_decidua,essence,essences_ifn_ess.csv l. 68
+64,Douglas,Pseudotsuga_menziesii,essence,essences_ifn_ess.csv l. 69
+65,Cèdre de l'Atlas,Autres_coniferes,classe,essences_ifn_ess.csv l. 70 ; D5 : classe « autres »
+66,Cyprès,Autres_coniferes,classe,essences_ifn_ess.csv l. 71 ; D5 : classe « autres »
+67,If,Autres_coniferes,classe,essences_ifn_ess.csv l. 72 ; D5 : classe « autres »
+68,Autre conifère exotique,Autres_coniferes,classe,essences_ifn_ess.csv l. 73 ; D5 : classe « autres »
+69,Genévrier thurifère,Autres_coniferes,classe,essences_ifn_ess.csv l. 74 ; D5 : classe « autres »
+70,Sapin méditerranéen,Abies_alba,genre,essences_ifn_ess.csv l. 75 ; D5 : essence calée du même genre (Abies)
+71,Sapin de Nordmann,Abies_alba,genre,essences_ifn_ess.csv l. 76 ; D5 : essence calée du même genre (Abies)
+72,Sapin américain,Abies_alba,genre,essences_ifn_ess.csv l. 77 ; D5 : essence calée du même genre (Abies)
+73,Épicéa de Sitka,Picea_abies,genre,essences_ifn_ess.csv l. 78 ; D5 : essence calée du même genre (Picea)
+74,Mélèze exotique,Larix_decidua,genre,essences_ifn_ess.csv l. 79 ; D5 : essence calée du même genre (Larix)
+75,Autre conifère indigène,Autres_coniferes,classe,essences_ifn_ess.csv l. 80 ; D5 : classe « autres »
+76,Cèdre du Liban,Autres_coniferes,classe,essences_ifn_ess.csv l. 81 ; D5 : classe « autres »
+77,Pin à encens,Pinus_sylvestris,genre,essences_ifn_ess.csv l. 82 ; D5 : essence calée du même genre (Pinus)

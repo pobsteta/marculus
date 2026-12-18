@@ -9,7 +9,7 @@ import kotlin.test.assertNotNull
 /**
  * Pour chaque point (code, D, H) du jeu de contrôle, l'ensemble des clés de `valeurs` est exactement
  * l'ensemble des sorties du jeu : une sortie absente du jeu (bois fort tige des feuillus, bois fort total
- * des résineux, biomasse et carbone des autres feuillus) est absente de la map, jamais 0.
+ * des résineux, biomasse et carbone des autres feuillus ; les lignes de refus, à valeur vide, sont testées par JeuControleTest) est absente de la map, jamais 0.
  */
 @RunWith(Parameterized::class)
 class SortiesAbsentesTest(
@@ -25,7 +25,7 @@ class SortiesAbsentesTest(
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
         fun points(): Collection<Array<Any>> =
-            PaquetDeTest.jeu.groupBy { Triple(it.code, it.d, it.h) }.map { (k, lignes) ->
+            PaquetDeTest.jeu.filterNot { it.refus }.groupBy { Triple(it.code, it.d, it.h) }.map { (k, lignes) ->
                 arrayOf<Any>("${lignes.first().essence} code=${k.first} D=${k.second} H=${k.third}", k.first, k.second, k.third, lignes.map { it.sortie }.toSet())
             }
     }

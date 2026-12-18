@@ -1,18 +1,28 @@
 package fr.marculus.core.nemeton
 
 /**
- * Sorties NEMETON d'un arbre (mission 039).
+ * Résultat NEMETON d'un arbre (missions 039 et 281, paquet 0.5.1).
  *
- * @property valeurs clé = nom de sortie du jeu de contrôle (`V_aerien_total_m3`, `V_bois_fort_total_m3`,
- *   `V_bois_fort_tige_m3`, `biomasse_aerienne_t`, `carbone_aerien_t`), dans cet ordre ; une sortie qui n'existe pas
- *   pour l'essence est absente, jamais 0.
- * @property horsDomaine l'arbre sort du domaine de calage : les valeurs sont calculées, l'écran doit alerter.
- * @property essence libellé (colonne `essence` de `constantes.csv`) de la ligne réellement utilisée.
+ * @property valeurs clé = nom de sortie du jeu de contrôle (jusqu'à 10 sorties, voir [TarifNemeton.SORTIES]) ; une
+ *   sortie qui n'existe pas pour l'essence est absente, jamais 0 ; vide si [refus].
+ * @property alerte texte(s) « hors domaine : … » du paquet, séparés par « ; » ; `null` dans le domaine. Les valeurs
+ *   sont alors calculées, l'écran doit alerter.
+ * @property refus texte de refus du paquet (D, H ou essence non couverte) ; `null` si un calcul a eu lieu.
+ * @property incoherence texte du paquet quand la tige d'un résineux dépasse son aérien hors domaine (ni bois fort
+ *   total ni menu bois) ; `null` sinon.
+ * @property essence essence réellement utilisée après repli (nom du paquet) ; vide pour RDV.
+ * @property niveauRepli `essence`, `genre` ou `classe` : niveau du repli D5 qui a donné [essence].
  * @property version version du paquet (clé `version` du manifeste), qui voyage avec chaque calcul.
  */
 data class SortiesNemeton(
     val valeurs: Map<String, Double>,
-    val horsDomaine: Boolean,
+    val alerte: String?,
+    val refus: String?,
+    val incoherence: String?,
     val essence: String,
+    val niveauRepli: String,
     val version: String,
-)
+) {
+    /** L'arbre sort du domaine de calage (au moins un motif d'alerte). */
+    val horsDomaine: Boolean get() = alerte != null
+}
