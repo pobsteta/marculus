@@ -745,7 +745,7 @@ private fun LigneEssence(
                 label = { Text(stringResource(R.string.creation_houppier_court), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 placeholder = { Text("0") },
                 suffix = { Text("%") },
-                enabled = tarif != TarifCubage.EMERGE,
+                enabled = tarif != TarifCubage.EMERGE && tarif != TarifCubage.NEMETON, // la part en % ne s'applique pas à NEMETON (décision 2, 2026-12-18)
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.width(100.dp),
@@ -845,6 +845,7 @@ private fun TarifCubage.libelleCourt(): String = stringResource(
         TarifCubage.SCHAEFFER_LENT -> R.string.creation_tarif_court_lent
         TarifCubage.SCHAEFFER_TRES_LENT -> R.string.creation_tarif_court_tres_lent
         TarifCubage.EMERGE -> R.string.creation_tarif_court_emerge
+        TarifCubage.NEMETON -> R.string.creation_tarif_court_nemeton
     },
 )
 
@@ -857,6 +858,7 @@ private fun TarifCubage.libelleLong(): String = stringResource(
         TarifCubage.SCHAEFFER_LENT -> R.string.creation_tarif_lent
         TarifCubage.SCHAEFFER_TRES_LENT -> R.string.creation_tarif_tres_lent
         TarifCubage.EMERGE -> R.string.creation_tarif_emerge
+        TarifCubage.NEMETON -> R.string.creation_tarif_nemeton
     },
 )
 

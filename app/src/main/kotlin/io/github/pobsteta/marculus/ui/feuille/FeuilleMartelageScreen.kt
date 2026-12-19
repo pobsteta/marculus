@@ -309,15 +309,18 @@ fun FeuilleMartelageScreen(
     }
 
     when (val s = saisie) {
-        is Saisie.Hauteur -> SaisieHauteurDialog(
+        is Saisie.Hauteur -> { val ctxA = androidx.compose.ui.platform.LocalContext.current; SaisieHauteurDialog(
             initial = s.initial,
             qualitesBois = qualitesBois,
             onAnnuler = { saisie = null },
             onValider = { texte ->
-                scope.launch { repository.annoterHauteur(s.uuid, texte) }
+                scope.launch {
+                    repository.annoterHauteur(s.uuid, texte)
+                    repository.tige(s.uuid)?.let { avertirNemeton(ctxA, contexte, it.essence, it.classe, texte) }
+                }
                 saisie = null
             },
-        )
+        ) }
 
         is Saisie.Qualite -> ChoixQualiteDialog(
             qualites = qualitesArbre,

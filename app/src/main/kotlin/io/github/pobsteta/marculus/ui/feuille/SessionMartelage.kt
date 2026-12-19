@@ -1,5 +1,8 @@
 package io.github.pobsteta.marculus.ui.feuille
 
+import android.widget.Toast
+import fr.marculus.core.Cubage
+import fr.marculus.core.model.TarifCubage
 import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -506,6 +509,8 @@ fun sessionMartelage(
     ) {
         val ctx = contexte ?: return
         retourSensoriel()
+        // NEMETON : avertissement non bloquant (refus, hors domaine, incohérence) ; rien tant que la hauteur manque.
+        avertirNemeton(androidContext, ctx, essence, classe, hauteurTexte)
         val cle = CompteurCle(essence, classe)
         val nouveauTotal = (totaux[cle] ?: 0) + ctx.increment
         // Le lot est calculé avant l'écriture pour être dit sans attendre ; ce qui est dit est
@@ -574,6 +579,7 @@ fun sessionMartelage(
                 dire(messageRienAAnnuler, "vocal", remplacer = true)
             } else {
                 scope.launch { repository.annoterHauteur(cible.uuid, texte) }
+                avertirNemeton(androidContext, contexte, cible.essence, cible.classe, texte)
                 dire(annonceHauteur(androidContext, texte), "vocal", remplacer = true)
             }
         }
@@ -658,6 +664,7 @@ fun sessionMartelage(
         saisirLibre = { action, essence, classe, quantite, hauteur, qualite ->
             if (action == ActionTige.PLUS) {
                 // Saisie libre : sans annonce, mais la tige compte dans le lot ouvert.
+                avertirNemeton(androidContext, contexte, essence, classe, hauteur)
                 inserer(essence, classe, quantite, hauteur, qualite, contexte?.let { prochainLot(it) })
             } else {
                 scope.launch {

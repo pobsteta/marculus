@@ -53,8 +53,17 @@ import java.util.Locale
 object ExportCsv {
     private const val SEP = ";"
 
-    /** Version du format, lue par Nemeton : son absence désigne le format 1, non réimportable. */
-    const val FORMAT = 9
+    /**
+     * Version du format, lue par Nemeton : son absence désigne le format 1, non réimportable.
+     *
+     * Format 10 (mission 283) : tarif NEMETON. Colonnes **ajoutées en fin de ligne** du journal, après `VolumeAerienTotalM3`
+     * (28 colonnes) : `VersionNemeton` (version du paquet, sur chaque ligne cubée par NEMETON), `EssenceNemeton` (essence
+     * utilisée après repli), `NiveauRepliNemeton` (`essence`, `genre`, `classe`), `Motif` (texte de refus du paquet) et
+     * `AlerteNemeton` (« hors domaine… » et incohérence déclarée). Une tige refusée, ou dont la hauteur est à saisir, a ses
+     * volumes et `AffouageLotM3` VIDES (jamais 0) ; une sortie absente du paquet est vide aussi, jamais reconstruite.
+     * Un lecteur du format 9 lit les 23 premières colonnes inchangées.
+     */
+    const val FORMAT = 10
 
     fun contexteCsv(contexte: Contexte, journal: List<Tige>, net: Boolean = false): String {
         val sb = StringBuilder()
@@ -94,11 +103,11 @@ object ExportCsv {
         sb.appendLine("MillesimeTarifs${SEP}${champ(contexte.millesimeTarifs.orEmpty())}")
         // Format 8 : parties comptées au lot d'affouage, par essence.
         sb.appendLine("PartsLot${SEP}${champ(partsLot(contexte))}")
-        // Format 9 : volume aérien total EMERGE (sans découpe) ; vide si aucune essence n'est en EMERGE.
-        sb.appendLine("VolumeAerienTotalM3${SEP}${if (Cubage.aEmerge(contexte)) decimal(totauxVolumes.volumeAerienTotalM3, DECIMALES_TOTAL) else ""}")
-        // Contexte mixte : le volume aérien total ne somme que les tiges cubées par EMERGE ; leur nombre est donné ici
+        // Format 9 : volume aérien total (EMERGE, et NEMETON depuis le format 10) ; vide si aucune essence n'est en EMERGE ni NEMETON.
+        sb.appendLine("VolumeAerienTotalM3${SEP}${if (Cubage.aEmerge(contexte) || Cubage.aNemeton(contexte)) decimal(totauxVolumes.volumeAerienTotalM3, DECIMALES_TOTAL) else ""}")
+        // Contexte mixte : le volume aérien total ne somme que les tiges cubées par EMERGE ou NEMETON ; leur nombre est donné ici
         // (les autres tiges ont une cellule vide dans le journal). Vide si aucune essence n'est en EMERGE.
-        sb.appendLine("NbTigesVolumeAerien${SEP}${if (Cubage.aEmerge(contexte)) totauxVolumes.nbTigesAerien.toString() else ""}")
+        sb.appendLine("NbTigesVolumeAerien${SEP}${if (Cubage.aEmerge(contexte) || Cubage.aNemeton(contexte)) totauxVolumes.nbTigesAerien.toString() else ""}")
         sb.appendLine("Journal${SEP}${if (net) "NET" else "COMPLET"}")
         contexte.commentaire?.let { sb.appendLine("Commentaire${SEP}${champ(it)}") }
         sb.appendLine()
@@ -130,11 +139,17 @@ object ExportCsv {
                 "AffouageLotM3",
                 // Format 9 : volume aérien total unitaire (EMERGE seulement, vide sinon).
                 "VolumeAerienTotalM3",
+                // Format 10 (mission 283) : tarif NEMETON ; version du paquet, essence utilisée, niveau de repli, motif du refus.
+                "VersionNemeton", "EssenceNemeton", "NiveauRepliNemeton", "Motif", "AlerteNemeton",
             ).joinToString(SEP),
         )
         (if (net) JournalNet.tiges(journal) else journal).sortedBy { it.horodatage }.forEach { t ->
             val c = VolumesMartelage.cubage(contexte, t)
             val a = if (contexte.affouage) AffouageLots.volumes(contexte, t) else null
+            val nem = c.nemeton
+            // NEMETON : refus, hauteur à saisir ou sortie absente (incohérence du paquet) = cellule VIDE, jamais 0 ni
+            // une valeur reconstruite (décisions 1 et 4 du 2026-12-18, 2026-12-19).
+            fun vol(v: Double, vide: Boolean): String = if (vide) "" else decimal(v, DECIMALES_UNITAIRE)
             sb.appendLine(
                 listOf(
                     Instant.ofEpochMilli(t.horodatage).toString(),
@@ -152,14 +167,15 @@ object ExportCsv {
                     t.uuid,
                     t.parcelle ?: "",
                     t.modifie.toString(),
-                    decimal(c.volumeTigeM3, DECIMALES_UNITAIRE),
-                    decimal(c.volumeHouppierM3, DECIMALES_UNITAIRE),
-                    decimal(c.volumeBoisFortTotalM3, DECIMALES_UNITAIRE),
+                    vol(c.volumeTigeM3, c.tigeVide),
+                    vol(c.volumeHouppierM3, c.houppierVide),
+                    vol(c.volumeBoisFortTotalM3, c.boisFortTotalVide),
                     decimal(c.surfaceTerriereM2, DECIMALES_UNITAIRE),
                     c.cubage,
                     t.lot?.toString() ?: "",
-                    a?.let { decimal(it.lotM3, DECIMALES_UNITAIRE) } ?: "",
-                    if (c.cubage == VolumesMartelage.Methode.EMERGE) decimal(c.volumeAerienTotalM3, DECIMALES_UNITAIRE) else "",
+                    a?.let { vol(it.lotM3, it.vide) } ?: "",
+                    if (c.cubage == VolumesMartelage.Methode.EMERGE || (nem != null && c.aerien && !c.aerienVide)) decimal(c.volumeAerienTotalM3, DECIMALES_UNITAIRE) else "",
+                    nem?.version ?: "", nem?.essence ?: "", nem?.niveauRepli ?: "", nem?.refus ?: "", c.alerteNemeton ?: "",
                 ).joinToString(SEP) { champ(it) },
             )
         }

@@ -12,7 +12,7 @@ enum class ModeMesure { DIAMETRE, CIRCONFERENCE }
  * l'ordre ne sert qu'au menu.
  */
 enum class TarifCubage {
-    AUCUN, SCHAEFFER_RAPIDE, SCHAEFFER_INTERMEDIAIRE, SCHAEFFER_LENT, SCHAEFFER_TRES_LENT, EMERGE;
+    AUCUN, SCHAEFFER_RAPIDE, SCHAEFFER_INTERMEDIAIRE, SCHAEFFER_LENT, SCHAEFFER_TRES_LENT, EMERGE, NEMETON;
 
     /** Tarif Schaeffer (une entrée, numéro 1..20), sans houppier. */
     val estSchaeffer: Boolean

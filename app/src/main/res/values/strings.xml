@@ -120,6 +120,7 @@
     <string name="creation_tarif_rapide">Schaeffer rapide</string>
     <string name="creation_tarif_lent">Schaeffer lent</string>
     <string name="creation_tarif_emerge">EMERGE (2 entrées)</string>
+    <string name="creation_tarif_nemeton">NEMETON (2 entrées)</string>
     <string name="creation_coef_forme">Coefficient de forme f</string>
     <string name="creation_coef_forme_aide">Repli pour les essences hors table EMERGE : V = f·π/4·D²·H (≈ 0,5).</string>
     <string name="creation_date_martelage">Date de martelage</string>
@@ -459,6 +460,7 @@
     <string name="creation_tarif_court_rapide">Sch. rapide</string>
     <string name="creation_tarif_court_lent">Sch. lent</string>
     <string name="creation_tarif_court_emerge">EMERGE</string>
+    <string name="creation_tarif_court_nemeton">NEMETON</string>
     <string name="creation_tarif_intermediaire">Schaeffer intermédiaire</string>
     <string name="creation_tarif_tres_lent">Schaeffer très lent</string>
     <string name="creation_tarif_court_intermediaire">Sch. interm.</string>
@@ -518,4 +520,20 @@
     <string name="statut_lots_en_cours">en cours</string>
     <string name="statut_lots_total">Total</string>
     <string name="statut_lots_exporter">Exporter le bilan par lot (CSV)</string>
+    <string name="statut_nemeton_bois_fort_tige">Bois fort tige</string>
+    <string name="statut_nemeton_bois_fort_total">Bois fort total</string>
+    <string name="statut_nemeton_menu_bois">Menu bois</string>
+    <string name="statut_nemeton_aerien">Volume aérien total</string>
+    <string name="statut_nemeton_biomasse">Biomasse aérienne</string>
+    <string name="statut_nemeton_carbone">Carbone aérien</string>
+    <string name="statut_nemeton_ligne">NEMETON — %1$s : %2$s</string>
+    <string name="statut_nemeton_couverture">%1$s sur %2$d tiges sur %3$d</string>
+    <string name="statut_nemeton_sans_volume">%1$d tige(s) sans volume</string>
+    <string name="apropos_nemeton">Tarif NEMETON : paquet %1$s embarqué, formules et constantes du dépôt tarif-nemeton.</string>
+    <string name="statut_nemeton_absente">— (non fourni par NEMETON pour cette essence)</string>
+    <string name="statut_nemeton_provisoire">Tarif NEMETON %1$s : valeurs non validées sur le terrain</string>
+    <string name="statut_nemeton_sans_hauteur">%1$d tige(s) sans hauteur</string>
+    <string name="statut_nemeton_hauteur_a_saisir">hauteur à saisir</string>
+    <string name="apropos_emerge">Tarif EMERGE : Deleuze et al. (2014), RDV Techniques ONF n° 44 ; portage R gftools::TarEmerge.</string>
+    <string name="statut_motif_emerge_non_calcule">non calculé : EMERGE demande la hauteur totale</string>
 </resources>

@@ -59,7 +59,7 @@ EMERGE, essences NEMETON, rattachement des essences, règles sans source). Les r
   `EmergeCoefs.kt` généré depuis `gftools::ListTarEmerge` : ne pas éditer à la main).
 - **EMERGE, quatre volumes, et NEMETON** : tige, houppier, bois fort total (tige + houppier), volume aérien total ;
   trois règles de calcul qui sont des choix de Marculus (`docs/spec.md` § 5.2) ; le tarif NEMETON est dans `:core`,
-  provisoire, **pas encore branché** à l'application (`docs/spec.md` § 5.6).
+  provisoire, **branché à l'application** depuis la mission 283 (`docs/spec.md` § 5.6).
 - **Tarifs IFN par SER** : commune INSEE → SER, puis repli GRECO → France sous
   30 arbres (`docs/specs/2026-10-16-tarifs-ser.md`).
 - **Référentiel ONF** : RDVT (`docs/ONF_RDVT_39-40.pdf`, `docs/ONF_RDVT_44.pdf`).

@@ -19,7 +19,7 @@ object AffouageLots {
      * Volumes **unitaires** d'une tige pour l'affouage : tige, houppier, et [lotM3], ce qui compte
      * dans le lot : la somme des parties cochées de son essence ([Contexte.partsLotDe]).
      */
-    data class VolumesAffouage(val tigeM3: Double, val houppierM3: Double, val lotM3: Double)
+    data class VolumesAffouage(val tigeM3: Double, val houppierM3: Double, val lotM3: Double, val vide: Boolean = false)
 
     /**
      * Tige et houppier sont ceux du cubage ([Cubage.volumesUnitaire]). Le lot compte la tige si elle
@@ -31,7 +31,8 @@ object AffouageLots {
         val c = VolumesMartelage.cubage(contexte, tige)
         val parts = contexte.partsLotDe(tige.essence)
         val lot = (if (parts.tige) c.volumeTigeM3 else 0.0) + (if (parts.houppier) c.volumeHouppierM3 else 0.0)
-        return VolumesAffouage(c.volumeTigeM3, c.volumeHouppierM3, lot)
+        // vide : refus NEMETON ou hauteur à saisir : ni 0 ni compté au lot (exports : cellule vide).
+        return VolumesAffouage(c.volumeTigeM3, c.volumeHouppierM3, lot, c.volumeVide)
     }
 
     /**
@@ -56,6 +57,8 @@ object AffouageLots {
     fun bilan(contexte: Contexte, journal: List<Tige>): List<BilanLot> =
         JournalNet.tiges(journal)
             .filter { it.action == ActionTige.PLUS }
+            // Un arbre refusé par NEMETON n'entre pas dans le décompte de tiges de son lot (décision sous délégation, 2026-12-19).
+            .filterNot { VolumesMartelage.cubage(contexte, it).refus != null }
             .groupBy { it.lot }
             .map { (lot, tiges) ->
                 val vols = tiges.map { volumes(contexte, it) to it.quantite }
