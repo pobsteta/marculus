@@ -62,8 +62,13 @@ object ExportCsv {
      * `AlerteNemeton` (« hors domaine… » et incohérence déclarée). Une tige refusée, ou dont la hauteur est à saisir, a ses
      * volumes et `AffouageLotM3` VIDES (jamais 0) ; une sortie absente du paquet est vide aussi, jamais reconstruite.
      * Un lecteur du format 9 lit les 23 premières colonnes inchangées.
+     *
+     * Format 11 (mission 284) : trois sorties NEMETON par arbre, **ajoutées en fin de ligne** après `AlerteNemeton`
+     * (31 colonnes) : `MenuBoisM3` (m³), `BiomasseAerienneT` (t), `CarboneAerienT` (t). Vides quand le paquet ne fournit pas
+     * la sortie (Autres_feuillus : ni biomasse ni carbone), pour une tige refusée ou sans hauteur, et pour une tige hors
+     * NEMETON ; jamais 0, jamais reconstruites. Un lecteur du format 10 lit les 28 premières colonnes inchangées.
      */
-    const val FORMAT = 10
+    const val FORMAT = 11
 
     fun contexteCsv(contexte: Contexte, journal: List<Tige>, net: Boolean = false): String {
         val sb = StringBuilder()
@@ -141,6 +146,8 @@ object ExportCsv {
                 "VolumeAerienTotalM3",
                 // Format 10 (mission 283) : tarif NEMETON ; version du paquet, essence utilisée, niveau de repli, motif du refus.
                 "VersionNemeton", "EssenceNemeton", "NiveauRepliNemeton", "Motif", "AlerteNemeton",
+                // Format 11 (mission 284) : sorties par arbre (menu bois m³, biomasse aérienne t, carbone aérien t).
+                "MenuBoisM3", "BiomasseAerienneT", "CarboneAerienT",
             ).joinToString(SEP),
         )
         (if (net) JournalNet.tiges(journal) else journal).sortedBy { it.horodatage }.forEach { t ->
@@ -176,6 +183,9 @@ object ExportCsv {
                     a?.let { vol(it.lotM3, it.vide) } ?: "",
                     if (c.cubage == VolumesMartelage.Methode.EMERGE || (nem != null && c.aerien && !c.aerienVide)) decimal(c.volumeAerienTotalM3, DECIMALES_UNITAIRE) else "",
                     nem?.version ?: "", nem?.essence ?: "", nem?.niveauRepli ?: "", nem?.refus ?: "", c.alerteNemeton ?: "",
+                    c.menuBoisM3?.let { decimal(it, DECIMALES_UNITAIRE) } ?: "",
+                    c.biomasseAerienneT?.let { decimal(it, DECIMALES_UNITAIRE) } ?: "",
+                    c.carboneAerienT?.let { decimal(it, DECIMALES_UNITAIRE) } ?: "",
                 ).joinToString(SEP) { champ(it) },
             )
         }

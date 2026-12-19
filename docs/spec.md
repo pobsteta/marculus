@@ -152,7 +152,7 @@
 ### 5.6 NEMETON ✅ (branché, mission 283)
 
 - **Branché à l'application** (mission 283, PR #103) : `TarifCubage.NEMETON`, tarif **par essence** du contexte ; écran
-  Statut, lots, exports CSV format 10 et `.marsync`, « À propos » (§ 15, ADR 0011 note du 2026-12-18). Tige sans hauteur :
+  Statut, lots, exports CSV format 11 (format 10 + `MenuBoisM3`, `BiomasseAerienneT`, `CarboneAerienT`, vides si absentes) et `.marsync`, « À propos » (§ 15, ADR 0011 notes des 2026-12-18 et 2026-12-19). Tige sans hauteur :
   « hauteur à saisir », sans volume ni message, ligne « N tiges sans hauteur » (décision de Pascal, 2026-12-19). **Un Marculus
   d'avant la 283 qui restaure un `.marsync` portant `NEMETON` perd ce tarif en silence** (valeur inconnue → essence sans
   tarif, `Conversions.kt` l. 85) : à mettre à jour avant d'échanger des fichiers NEMETON.
@@ -346,6 +346,11 @@
   sur `main` : mission 044, PR #97 `dc56377`).
 
 ## 15. Reste à faire
+
+- ✅ **Suites de NEMETON** (mission 284) : CSV format 11 et `.marsync` (menu bois, biomasse et carbone aériens par arbre) ; pluriels
+  Android (« 1 tige sur 2 ») ; champ « % houppier » absent en NEMETON ; classe hors grille acceptée avec avertissement à la saisie
+  libre ; **aucun avertissement NEMETON quand la hauteur est estimée par le MNH** ; avertissement dit à voix haute en session
+  vocale (ADR 0011, note du 2026-12-19 ; preuve `NemetonSuitesTest`).
 
 - ✅ **Branchement de NEMETON** (mission 283, PR en relecture) : tarif NEMETON par essence du contexte, écran Statut
   (« sur N sur M », « — », « N tiges sans volume » avec motifs, ligne « provisoire »), lots d'affouage (T = bois fort tige,

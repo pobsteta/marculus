@@ -58,6 +58,14 @@ object VolumesMartelage {
         val boisFortTotalVide: Boolean get() = manque(TarifNemeton.V_BOIS_FORT_TOTAL)
         val houppierVide: Boolean get() = manque(TarifNemeton.V_BOIS_FORT_TIGE, TarifNemeton.V_BOIS_FORT_TOTAL)
         val aerienVide: Boolean get() = manque(TarifNemeton.V_AERIEN)
+        /**
+         * Sorties par arbre du format 11 (mission 284) : `null` hors NEMETON, pour une tige refusée ou sans hauteur, et quand le
+         * paquet ne fournit pas la sortie (Autres_feuillus : ni biomasse ni carbone). Jamais 0, jamais reconstruite.
+         */
+        private fun sortie(cle: String): Double? = if (volumeVide) null else nemeton?.valeurs?.get(cle)
+        val menuBoisM3: Double? get() = sortie(TarifNemeton.V_MENU_BOIS)
+        val biomasseAerienneT: Double? get() = sortie(TarifNemeton.BIOMASSE)
+        val carboneAerienT: Double? get() = sortie(TarifNemeton.CARBONE)
         /** Alerte(s) du paquet à montrer sur la tige : « hors domaine » et incohérence déclarée. */
         val alerteNemeton: String? get() = nemeton?.let { listOfNotNull(it.alerte, it.incoherence).joinToString(" ; ").ifEmpty { null } }
         /** Motif de refus du paquet NEMETON : la tige est gardée, comptée, sans volume. */

@@ -536,6 +536,8 @@ fun sessionMartelage(
             lotComplet = lotComplet,
         )
         configs[cle]?.let { annoncerAvis(it, nouveauTotal) }
+        // Session vocale (tige dictée) : l'avertissement NEMETON se dit après l'annonce de la tige, en phrase courte.
+        if (annonceForcee) phraseVocaleNemeton(androidContext, ctx, essence, classe, hauteurTexte)?.let { dire(it, "vocal", remplacer = false) }
         val parcelleLabel = parcelleDe(fixEffectif()?.position)
         // Changement de parcelle rattachée : le mode rafale repart de l'essence dictée.
         if (parcelleConnue && parcelleLabel != parcelleCourante) dictee.reinitialiserRafale()
@@ -581,6 +583,7 @@ fun sessionMartelage(
                 scope.launch { repository.annoterHauteur(cible.uuid, texte) }
                 avertirNemeton(androidContext, contexte, cible.essence, cible.classe, texte)
                 dire(annonceHauteur(androidContext, texte), "vocal", remplacer = true)
+                phraseVocaleNemeton(androidContext, contexte, cible.essence, cible.classe, texte)?.let { dire(it, "vocal", remplacer = false) }
             }
         }
         // Découpe dictée seule : elle se greffe sur la hauteur que la tige porte déjà —

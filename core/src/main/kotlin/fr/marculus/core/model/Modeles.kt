@@ -45,6 +45,12 @@ data class AxeClasses(val min: Int, val max: Int, val pas: Int) {
     /** Classes de min à max (inclus), par pas. S'arrête à la dernière classe ≤ max. */
     fun classes(): List<Int> =
         generateSequence(min) { it + pas }.takeWhile { it <= max }.toList()
+
+    /**
+     * La [classe] est en dehors de la grille (min–max). Décision de Pascal (2026-12-19, mission 284) : à la saisie libre, une
+     * tige hors grille est ACCEPTÉE, avec un avertissement non bloquant ; on peut légitimement noter une tige au-delà.
+     */
+    fun horsGrille(classe: Int): Boolean = classe < min || classe > max
 }
 
 /**

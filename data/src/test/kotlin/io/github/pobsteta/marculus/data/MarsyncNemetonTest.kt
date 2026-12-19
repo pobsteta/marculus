@@ -82,9 +82,24 @@ class MarsyncNemetonTest {
     }
 
     @Test
-    fun `le contexte porte la version du paquet et le CSV est au format 10`() {
+    fun `le contexte porte la version du paquet et le CSV est au format 11`() {
         val j = exporter()
-        assertEquals(10, ExportCsv.FORMAT)
+        assertEquals(11, ExportCsv.FORMAT)
         assertTrue(j.getJSONArray("contextes").getJSONObject(0).getString("versionNemeton").isNotEmpty())
+    }
+
+    // Mission 284 (format 11) : menu bois, biomasse et carbone aériens par tige ; clés ABSENTES sinon, jamais 0.
+    @Test
+    fun `format 11 - trois sorties par arbre, cles absentes pour refus et sans hauteur`() {
+        val j = exporter()
+        val ok = parUuid(j, "ok")
+        val ref = NemetonEmbarque.tarif.sorties("HET", 42.5, 25.0)!!.valeurs
+        assertEquals(ref.getValue(TarifNemeton.V_MENU_BOIS), ok.getDouble("menuBoisM3"), 1e-9)
+        assertEquals(ref.getValue(TarifNemeton.BIOMASSE), ok.getDouble("biomasseAerienneT"), 1e-9)
+        assertEquals(ref.getValue(TarifNemeton.CARBONE), ok.getDouble("carboneAerienT"), 1e-9)
+        for (u in listOf("refus", "sans")) {
+            val t = parUuid(j, u)
+            for (k in listOf("menuBoisM3", "biomasseAerienneT", "carboneAerienT")) assertFalse(t.has(k), "$u $k")
+        }
     }
 }

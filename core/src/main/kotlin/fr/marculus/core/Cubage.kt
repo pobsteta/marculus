@@ -306,11 +306,37 @@ object Cubage {
     /**
      * Texte de l'avertissement à dire à la saisie d'une tige NEMETON : refus, sinon alerte « hors domaine », plus l'incohérence
      * déclarée par le paquet, tels quels. `null` si l'essence n'est pas en NEMETON, si la hauteur manque, ou s'il n'y a rien à dire.
+     *
+     * **Hauteur estimée par le MNH : aucun avertissement** (décision de Pascal, 2026-12-19, mission 284). L'estimation MNH
+     * est écrite sur la tige APRÈS l'insertion (`SessionMartelage.hauteurEstimee`) : cette fonction n'est appelée qu'avec la
+     * hauteur dictée ou saisie, jamais avec l'estimation, donc une tige sans hauteur saisie reste silencieuse même si le MNH
+     * lui en donne une ensuite. Garde : `NemetonEcranTest`.
      */
     fun avertissementNemeton(contexte: Contexte, essence: String, classe: Int, hauteurTexte: String?): String? {
         if (tarifDe(contexte, essence).tarif != TarifCubage.NEMETON || !hauteurSaisie(hauteurTexte)) return null
         val n = sortiesNemeton(contexte, essence, classe, hauteurTexte)
         return listOfNotNull(n.refus ?: n.alerte, n.incoherence).joinToString(" ; ").ifEmpty { null }
+    }
+
+    /**
+     * Motifs de l'avertissement NEMETON à DIRE à voix haute en session vocale (décision de Pascal, 2026-12-19, mission 284) :
+     * une phrase courte de Marculus par motif, pas le texte du paquet lu en entier. Même règle que [avertissementNemeton]
+     * (rien hors NEMETON, rien tant que la hauteur manque, rien dans le domaine). Une hauteur estimée par le MNH n'avertit
+     * pas non plus : elle n'est jamais passée ici (voir [avertissementNemeton]).
+     */
+    fun motifsVocauxNemeton(contexte: Contexte, essence: String, classe: Int, hauteurTexte: String?): List<MotifVocalNemeton> {
+        if (tarifDe(contexte, essence).tarif != TarifCubage.NEMETON || !hauteurSaisie(hauteurTexte)) return emptyList()
+        val n = sortiesNemeton(contexte, essence, classe, hauteurTexte)
+        return listOfNotNull(
+            n.refus?.let {
+                when {
+                    it == TarifNemeton.TEXTE_REFUS || it == TarifNemeton.TEXTE_REFUS_H_NON_FINI -> MotifVocalNemeton.REFUS_HAUTEUR
+                    it == TarifNemeton.TEXTE_REFUS_D -> MotifVocalNemeton.REFUS_DIAMETRE
+                    else -> MotifVocalNemeton.REFUS_ESSENCE
+                }
+            } ?: if (n.alerte != null) MotifVocalNemeton.HORS_DOMAINE else null,
+            if (n.incoherence != null) MotifVocalNemeton.INCOHERENCE else null,
+        )
     }
 
     /** Une hauteur totale est saisie (sinon la tige NEMETON attend sa hauteur : « hauteur à saisir », sans refus). */
@@ -373,3 +399,6 @@ object Cubage {
         return PI / 4.0 * dM * dM
     }
 }
+
+/** Motif parlé d'un avertissement NEMETON (mission 284) ; la phrase est dans les ressources de l'application, par langue. */
+enum class MotifVocalNemeton { REFUS_HAUTEUR, REFUS_DIAMETRE, REFUS_ESSENCE, HORS_DOMAINE, INCOHERENCE }

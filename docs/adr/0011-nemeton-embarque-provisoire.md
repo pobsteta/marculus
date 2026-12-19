@@ -99,6 +99,22 @@ le 2026-12-18 ; la 6 est close (mission 281) ; la 5 est rendue par le modèle ch
 
 Preuve : `core/src/test/kotlin/fr/marculus/core/NemetonEcranTest.kt`.
 
+## Note du 2026-12-19 (mission 284) : suites de la 283
+
+Décisions de Pascal du 2026-12-19, appliquées par la mission 284 :
+
+1. **Sorties par arbre, format 11** : `MenuBoisM3`, `BiomasseAerienneT`, `CarboneAerienT` en fin de ligne du journal CSV (après
+   `AlerteNemeton`), clés `menuBoisM3`, `biomasseAerienneT`, `carboneAerienT` dans le `.marsync` ; vides (clé absente) quand le
+   paquet ne donne pas la sortie, pour une tige refusée, sans hauteur ou hors NEMETON ; jamais 0, jamais reconstruites.
+   Un lecteur du format 10 lit les 28 premières colonnes inchangées.
+2. **Hauteur estimée par le MNH : aucun avertissement NEMETON** (comportement conservé et écrit : `Cubage.avertissementNemeton`).
+3. **À voix haute** : en session vocale, l'avertissement est dit après l'annonce de la tige, en phrase courte de Marculus
+   (« refus : hauteur trop basse », « hors domaine », « incohérence du paquet »…), pas le texte du paquet ; le Toast reste
+   (`Cubage.motifsVocauxNemeton`).
+4. **Champ « % houppier » absent pour une essence en NEMETON** ; une part déjà saisie reste en base sans effet.
+
+Preuve : `core/src/test/kotlin/fr/marculus/core/NemetonSuitesTest.kt`, `data/src/test/kotlin/io/github/pobsteta/marculus/data/MarsyncNemetonTest.kt`.
+
 ## Sources
 
 - `pilotage/journal.md` à `0c6b889` : l. 329, 330, 348-351, 353-366, 368, 369, 387, 388, 401.
