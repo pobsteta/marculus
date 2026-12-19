@@ -2,7 +2,6 @@ package fr.marculus.core.export
 
 import fr.marculus.core.AffouageLots
 import fr.marculus.core.Cubage
-import fr.marculus.core.nemeton.TarifNemeton
 import fr.marculus.core.JournalNet
 import fr.marculus.core.TotauxMartelage
 import fr.marculus.core.VolumesMartelage
@@ -55,6 +54,14 @@ object ExportCsv {
     private const val SEP = ";"
 
     /** Version du format, lue par Nemeton : son absence désigne le format 1, non réimportable. */
+    /**
+     * Format 10 (mission 283) : tarif NEMETON. Colonnes **ajoutées en fin de ligne** du journal, après `VolumeAerienTotalM3`
+     * (28 colonnes) : `VersionNemeton` (version du paquet, sur chaque ligne cubée par NEMETON), `EssenceNemeton` (essence
+     * utilisée après repli), `NiveauRepliNemeton` (`essence`, `genre`, `classe`), `Motif` (texte de refus du paquet) et
+     * `AlerteNemeton` (« hors domaine… » et incohérence déclarée). Une tige refusée, ou dont la hauteur est à saisir, a ses
+     * volumes et `AffouageLotM3` VIDES (jamais 0) ; une sortie absente du paquet est vide aussi, jamais reconstruite.
+     * Un lecteur du format 9 lit les 23 premières colonnes inchangées.
+     */
     const val FORMAT = 10
 
     fun contexteCsv(contexte: Contexte, journal: List<Tige>, net: Boolean = false): String {
@@ -139,10 +146,9 @@ object ExportCsv {
             val c = VolumesMartelage.cubage(contexte, t)
             val a = if (contexte.affouage) AffouageLots.volumes(contexte, t) else null
             val nem = c.nemeton
-            // NEMETON : un refus (ou une sortie absente) donne un volume VIDE, jamais 0 (décisions 1 et 4 du 2026-12-18).
-            fun vol(v: Double, sortie: String?): String =
-                if (nem != null && (nem.refus != null || (sortie != null && sortie !in nem.valeurs))) ""
-                else decimal(v, DECIMALES_UNITAIRE)
+            // NEMETON : refus, hauteur à saisir ou sortie absente (incohérence du paquet) = cellule VIDE, jamais 0 ni
+            // une valeur reconstruite (décisions 1 et 4 du 2026-12-18, 2026-12-19).
+            fun vol(v: Double, vide: Boolean): String = if (vide) "" else decimal(v, DECIMALES_UNITAIRE)
             sb.appendLine(
                 listOf(
                     Instant.ofEpochMilli(t.horodatage).toString(),
@@ -160,15 +166,15 @@ object ExportCsv {
                     t.uuid,
                     t.parcelle ?: "",
                     t.modifie.toString(),
-                    vol(c.volumeTigeM3, TarifNemeton.V_BOIS_FORT_TIGE),
-                    vol(c.volumeHouppierM3, TarifNemeton.V_BOIS_FORT_TOTAL),
-                    vol(c.volumeBoisFortTotalM3, TarifNemeton.V_BOIS_FORT_TOTAL),
+                    vol(c.volumeTigeM3, c.tigeVide),
+                    vol(c.volumeHouppierM3, c.houppierVide),
+                    vol(c.volumeBoisFortTotalM3, c.boisFortTotalVide),
                     decimal(c.surfaceTerriereM2, DECIMALES_UNITAIRE),
                     c.cubage,
                     t.lot?.toString() ?: "",
-                    a?.let { decimal(it.lotM3, DECIMALES_UNITAIRE) } ?: "",
-                    if (c.cubage == VolumesMartelage.Methode.EMERGE || (nem != null && c.aerien)) decimal(c.volumeAerienTotalM3, DECIMALES_UNITAIRE) else "",
-                    nem?.version ?: "", nem?.essence ?: "", nem?.niveauRepli ?: "", nem?.refus ?: "", nem?.alerte ?: "",
+                    a?.let { vol(it.lotM3, it.vide) } ?: "",
+                    if (c.cubage == VolumesMartelage.Methode.EMERGE || (nem != null && c.aerien && !c.aerienVide)) decimal(c.volumeAerienTotalM3, DECIMALES_UNITAIRE) else "",
+                    nem?.version ?: "", nem?.essence ?: "", nem?.niveauRepli ?: "", nem?.refus ?: "", c.alerteNemeton ?: "",
                 ).joinToString(SEP) { champ(it) },
             )
         }

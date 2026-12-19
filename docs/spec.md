@@ -149,7 +149,13 @@
 - Mission 032 (proposition au changement de tarif) : **close sans code**, défaut non reproduit (journal l. 279-280).
 - Échelon **forêt** de `tarifsProposes` (lots Nemeton) : 🔜, ADR 0003 (§ 15).
 
-### 5.6 NEMETON ⏸
+### 5.6 NEMETON ✅ (branché, mission 283)
+
+- **Branché à l'application** (mission 283, PR #103) : `TarifCubage.NEMETON`, tarif **par essence** du contexte ; écran
+  Statut, lots, exports CSV format 10 et `.marsync`, « À propos » (§ 15, ADR 0011 note du 2026-12-18). Tige sans hauteur :
+  « hauteur à saisir », sans volume ni message, ligne « N tiges sans hauteur » (décision de Pascal, 2026-12-19). **Un Marculus
+  d'avant la 283 qui restaure un `.marsync` portant `NEMETON` perd ce tarif en silence** (valeur inconnue → essence sans
+  tarif, `Conversions.kt` l. 85) : à mettre à jour avant d'échanger des fichiers NEMETON.
 
 - Le **moteur du tarif NEMETON** est dans `:core` (`core/src/main/kotlin/fr/marculus/core/nemeton/`) : paquet **`0.5.1-provisoire`**
   (`core/src/main/resources/nemeton/datapackage.json` l. 4-5, méthodologie v2.26), 359 constantes, jeu de contrôle de
@@ -225,8 +231,7 @@
 8. ✅ **Dictée vocale** sur la feuille (§ 12).
 - **Thème** : les 48 rôles de couleur viennent de `terrain-style` v0.7.1 (`Theme.kt`, `ThemeTest` ; mission 018 de
   nemetonplateforme, journal l. 315-316) ; Marculus garde `VertVif` en `primary`. La carte 006 reste suspendue (ADR 0005).
-- **« À propos »** : ne cite ni la source d'EMERGE (Deleuze et al. 2014) ni le tarif NEMETON en v2026.11.5 ; décision de les
-  ajouter au branchement (journal l. 368). 🔜
+- **« À propos »** : cite la source d'EMERGE (Deleuze et al. 2014) et le paquet NEMETON avec sa version (mission 283). ✅
 
 ## 8. Comportement d'une cellule et règle d'annulation
 
@@ -345,8 +350,8 @@
 - ✅ **Branchement de NEMETON** (mission 283, PR en relecture) : tarif NEMETON par essence du contexte, écran Statut
   (« sur N sur M », « — », « N tiges sans volume » avec motifs, ligne « provisoire »), lots d'affouage (T = bois fort tige,
   H = total − tige), exports CSV format 10 et `.marsync` (version du paquet, essence utilisée, repli, motif, alerte), « À propos »
-  (ADR 0011, note du 2026-12-18 ; preuve `NemetonEcranTest`). Reste : marque de l'alerte sur la ligne de l'arbre dans l'historique ;
-  avertissement « non calculé » d'EMERGE à la saisie.
+  (ADR 0011, note du 2026-12-18 ; preuve `NemetonEcranTest`). Reprise 1 : alerte sur la ligne de l'arbre, « N tiges sans
+  hauteur », refus et incohérence vides partout, « non calculé » d'EMERGE dans « N tiges sans volume ».
 - 🔜 **Monter `terrain`** (épinglé `v0.5.0`) : agent NTRIP obligatoire, versions calendaires de `terrain`.
 - 🔜 **Statut dit combien de tiges EMERGE n'ont pas de volume faute de hauteur** ; **aérien total négatif** des perches très
   élancées (hêtre C 10 cm, H 45 m : −0,00488 m³, journal l. 382-383).

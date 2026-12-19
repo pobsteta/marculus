@@ -291,13 +291,20 @@ object Cubage {
             )
     }
 
-    /** Volumes NEMETON : tige = bois fort tige ; houppier = bois fort total − bois fort tige ; menu bois non compté. */
+    /** Une hauteur totale est saisie (sinon la tige NEMETON attend sa hauteur : « hauteur à saisir », sans refus). */
+    fun hauteurSaisie(hauteurTexte: String?): Boolean = HauteurParser.parse(hauteurTexte ?: "").hauteurTotale != null
+
+    /**
+     * Volumes NEMETON : tige = bois fort tige ; houppier = bois fort total − bois fort tige ; menu bois non compté.
+     * Une sortie absente n'est jamais reconstruite : sans bois fort total (incohérence déclarée par le paquet), le
+     * houppier et le bois fort total valent 0 ici et sont VIDES dans les exports et à l'écran ([VolumesMartelage.CubageTige]).
+     */
     private fun volumesNemeton(contexte: Contexte, essence: String, classe: Int, hauteurTexte: String?): VolumesEmerge {
         val v = sortiesNemeton(contexte, essence, classe, hauteurTexte).valeurs
         val tige = v[TarifNemeton.V_BOIS_FORT_TIGE]
         val total = v[TarifNemeton.V_BOIS_FORT_TOTAL]
         val houppier = if (tige != null && total != null) (total - tige).coerceAtLeast(0.0) else 0.0
-        return VolumesEmerge(tige ?: 0.0, houppier, (tige ?: 0.0) + houppier, v[TarifNemeton.V_AERIEN] ?: 0.0)
+        return VolumesEmerge(tige ?: 0.0, houppier, total ?: 0.0, v[TarifNemeton.V_AERIEN] ?: 0.0)
     }
 
     /** Repli coefficient de forme : V = f·(π/4)·D²·H. */

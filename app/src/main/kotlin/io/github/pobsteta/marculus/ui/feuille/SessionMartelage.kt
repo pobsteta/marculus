@@ -510,9 +510,10 @@ fun sessionMartelage(
         val ctx = contexte ?: return
         retourSensoriel()
         // NEMETON (décisions 3 et 4, 2026-12-18) : refus ou alerte du paquet dits tels quels, sans bloquer ; la tige est gardée.
-        if (Cubage.tarifDe(ctx, essence).tarif == TarifCubage.NEMETON) {
+        // Hauteur pas encore saisie : AUCUN message (« hauteur à saisir », décision de Pascal du 2026-12-19).
+        if (Cubage.tarifDe(ctx, essence).tarif == TarifCubage.NEMETON && Cubage.hauteurSaisie(hauteurTexte)) {
             val n = Cubage.sortiesNemeton(ctx, essence, classe, hauteurTexte)
-            (n.refus ?: n.alerte)?.let { Toast.makeText(androidContext, it, Toast.LENGTH_LONG).show() }
+            listOfNotNull(n.refus ?: n.alerte, n.incoherence).joinToString(" ; ").ifEmpty { null }?.let { Toast.makeText(androidContext, it, Toast.LENGTH_LONG).show() }
         }
         val cle = CompteurCle(essence, classe)
         val nouveauTotal = (totaux[cle] ?: 0) + ctx.increment

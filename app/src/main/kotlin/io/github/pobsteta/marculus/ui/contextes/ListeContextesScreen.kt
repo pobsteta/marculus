@@ -441,9 +441,11 @@ fun ListeContextesScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         stringResource(R.string.apropos_nemeton, NemetonEmbarque.version) +
-                            (NemetonEmbarque.mentionProvisoire?.let { " " + it + "." } ?: ""),
+                            (if (NemetonEmbarque.provisoire) " " + stringResource(R.string.statut_nemeton_provisoire, NemetonEmbarque.version) + "." else ""),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.apropos_emerge), style = MaterialTheme.typography.bodySmall)
                     millesimeIfn?.let {
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.apropos_donnees_ifn, it), style = MaterialTheme.typography.bodySmall)

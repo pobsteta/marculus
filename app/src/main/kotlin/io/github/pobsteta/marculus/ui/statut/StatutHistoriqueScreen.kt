@@ -296,6 +296,9 @@ private fun OngletStatut(contexte: Contexte, totaux: Map<CompteurCle, Int>, jour
         if (Cubage.aNemeton(contexte) && total > 0) {
             item { BlocNemeton(volumes, contexte, locale) }
         }
+        if (volumes.motifsSansVolume.isNotEmpty()) {
+            item { BlocSansVolume(volumes) }
+        }
         item {
             if (total == 0) {
                 Text(stringResource(R.string.statut_aucune_tige), style = MaterialTheme.typography.bodyMedium)
@@ -802,6 +805,7 @@ private fun OngletHistorique(contexte: Contexte, journal: List<Tige>, onEdit: (T
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
         items(evenements) { tige ->
             val signe = if (tige.action == ActionTige.PLUS) "+" else "−"
+            val cubageTige = if (tige.action == ActionTige.PLUS) VolumesMartelage.cubage(contexte, tige) else null
             Column(Modifier.fillMaxWidth().clickable { onEdit(tige) }.padding(vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -824,12 +828,17 @@ private fun OngletHistorique(contexte: Contexte, journal: List<Tige>, onEdit: (T
                                 val v = Cubage.volumeUnitaireTige(contexte, tige.essence, tige.classe, tige.hauteurTexte) * tige.quantite
                                 if (v > 0.0) add(volumeTexte(v, contexte, locale, 3))
                             }
+                            if (cubageTige?.sansHauteur == true) add(stringResource(R.string.statut_nemeton_hauteur_a_saisir))
                             tige.position?.let {
                                 add("GNSS " + "%.5f, %.5f".format(java.util.Locale.US, it.latitude, it.longitude))
                             }
                         }
                         if (details.isNotEmpty()) {
                             Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                        }
+                        // Alerte du paquet NEMETON (« hors domaine », incohérence) ou motif de refus, sur la ligne de l'arbre.
+                        (cubageTige?.alerteNemeton ?: cubageTige?.motifSansVolume)?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
                     Text(format.format(Date(tige.horodatage)), style = MaterialTheme.typography.labelSmall)
@@ -846,52 +855,57 @@ private const val POIDS_LOT = 1.1f
 private const val POIDS_HOUPPIER = 1.35f
 
 
-/** Sorties NEMETON affichées (clé du paquet → libellé), dans l'ordre de l'écran. */
-private val SORTIES_AFFICHEES = listOf(
-    TarifNemeton.V_BOIS_FORT_TIGE to R.string.statut_nemeton_bois_fort_tige,
-    TarifNemeton.V_BOIS_FORT_TOTAL to R.string.statut_nemeton_bois_fort_total,
-    TarifNemeton.V_MENU_BOIS to R.string.statut_nemeton_menu_bois,
-    TarifNemeton.V_AERIEN to R.string.statut_nemeton_aerien,
-    TarifNemeton.BIOMASSE to R.string.statut_nemeton_biomasse,
-    TarifNemeton.CARBONE to R.string.statut_nemeton_carbone,
-)
-
 /**
- * Volumes NEMETON (mission 283, décisions du 2026-12-18) : chaque total sur les seules tiges qui ont la valeur
- * (« sur N sur M »), « — » et la mention du paquet pour une sortie absente (jamais reconstruite), les tiges sans
- * volume avec leur motif, et la ligne « provisoire » lue dans la version du paquet.
+ * Volumes NEMETON (mission 283, décisions du 2026-12-18 et 2026-12-19) : chaque total sur les seules tiges qui ont la
+ * valeur (« sur N sur M »), « — » et la mention du paquet pour une sortie absente (jamais reconstruite), « N tiges sans
+ * hauteur » (ligne à part), « N tiges sans volume » avec le motif de chacune (refus NEMETON, « non calculé » d'EMERGE),
+ * et la ligne « provisoire » lue dans la version du paquet.
  */
 @Composable
 private fun BlocNemeton(volumes: VolumesMartelage.Totaux, contexte: Contexte, locale: java.util.Locale) {
     Column {
-        SORTIES_AFFICHEES.forEach { (cle, libelle) ->
-            val somme = volumes.sortiesNemeton[cle] ?: return@forEach
-            val unite = cle.endsWith("_t")
+        lignesSortiesNemeton(volumes).forEach { l ->
+            val libelle = stringResource(l.libelle)
             val valeur = when {
-                somme.nbAvec == 0 -> stringResource(R.string.statut_nemeton_absente, NemetonEmbarque.TEXTE_SORTIE_ABSENTE)
-                unite -> String.format(locale, "%.3f t", somme.total)
-                else -> volumeTexte(somme.total, contexte, locale)
+                l.total == null -> stringResource(R.string.statut_nemeton_absente)
+                l.enTonnes -> String.format(locale, "%.3f t", l.total)
+                else -> volumeTexte(l.total, contexte, locale)
             }
-            Text(stringResource(R.string.statut_nemeton_ligne, stringResource(libelle), valeur), style = MaterialTheme.typography.titleSmall)
-            if (somme.nbAvec > 0 && somme.partielle) {
+            Text(stringResource(R.string.statut_nemeton_ligne, libelle, valeur), style = MaterialTheme.typography.titleSmall)
+            if (l.total != null && l.partielle) {
                 Text(
-                    stringResource(R.string.statut_nemeton_couverture, stringResource(libelle), somme.nbAvec, somme.nbTiges),
+                    stringResource(R.string.statut_nemeton_couverture, libelle, l.nbAvec, l.nbTiges),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 )
             }
         }
-        val sansVolume = volumes.motifsSansVolume
-        if (sansVolume.isNotEmpty()) {
+        if (volumes.nbTigesSansHauteur > 0) {
             Text(
-                stringResource(R.string.statut_nemeton_sans_volume, sansVolume.values.sum()),
+                stringResource(R.string.statut_nemeton_sans_hauteur, volumes.nbTigesSansHauteur),
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
             )
-            sansVolume.forEach { (motif, n) ->
-                Text("$n × $motif", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            }
         }
-        NemetonEmbarque.mentionProvisoire?.takeIf { volumes.versionsNemeton.isNotEmpty() }?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        NemetonEmbarque.version.takeIf { NemetonEmbarque.provisoire && volumes.versionsNemeton.isNotEmpty() }?.let {
+            Text(
+                stringResource(R.string.statut_nemeton_provisoire, it),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
+        }
+    }
+}
+
+/** « N tige(s) sans volume » et le motif de chacune (refus NEMETON, « non calculé » EMERGE) ; rien s'il n'y en a pas. */
+@Composable
+private fun BlocSansVolume(volumes: VolumesMartelage.Totaux) {
+    val sansVolume = volumes.motifsSansVolume
+    if (sansVolume.isEmpty()) return
+    Column {
+        Text(
+            stringResource(R.string.statut_nemeton_sans_volume, sansVolume.values.sum()),
+            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+        )
+        sansVolume.forEach { (motif, n) ->
+            Text("$n × $motif", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }

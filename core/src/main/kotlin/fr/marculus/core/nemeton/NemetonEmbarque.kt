@@ -1,6 +1,9 @@
 package fr.marculus.core.nemeton
 
 /**
+ * Placé dans `:core/nemeton` parce qu'il charge les ressources du paquet (`core/src/main/resources/nemeton/`) que seul
+ * `:core` embarque ; l'écran et les exports le lisent par `:core`, sans copie.
+ *
  * Paquet NEMETON embarqué (`core/src/main/resources/nemeton/`, mission 283), chargé une fois.
  * La version vient du manifeste du paquet, jamais d'un texte écrit ici.
  */
@@ -18,13 +21,16 @@ object NemetonEmbarque {
     /** Version du paquet (ex. `0.5.1-provisoire`). */
     val version: String get() = tarif.version
 
-    /** Le paquet est provisoire tant que son nom de version le dit (décision de Pascal, 2026-12-18). */
-    val provisoire: Boolean get() = version.contains("provisoire", ignoreCase = true)
+    /**
+     * Le paquet est provisoire tant que son nom de version le dit (décision de Pascal, 2026-12-18). La phrase
+     * affichée est une ressource traduite de l'application (`statut_nemeton_provisoire`), qui reçoit [version] :
+     * `:core` ne porte aucun texte d'interface traduisible.
+     */
+    val provisoire: Boolean get() = estProvisoire(version)
 
-    /** Ligne de l'écran Statut sous les volumes NEMETON ; `null` quand le paquet n'est plus provisoire. */
-    val mentionProvisoire: String? get() =
-        if (provisoire) "Tarif NEMETON $version : valeurs non validées sur le terrain" else null
+    fun estProvisoire(version: String): Boolean = version.contains("provisoire", ignoreCase = true)
 
+    /** Texte de sortie absente : repris par l'écran dans `statut_nemeton_absente` (traduit) ; gardé ici pour les tests. */
     const val TEXTE_SORTIE_ABSENTE = "non fourni par NEMETON pour cette essence"
     const val TEXTE_ESSENCE_INCONNUE = "refus : essence inconnue de NEMETON (%s), aucun calcul"
 }

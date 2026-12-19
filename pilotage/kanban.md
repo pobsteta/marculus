@@ -65,6 +65,9 @@ _lit `docs/spec.md` § 15 (reste à faire)._
 
 ## Terminé
 
+- 283 · PR #103 (relecture, reprise 1) · NEMETON à l'écran, aux lots et aux exports (décisions de Pascal du 2026-12-18 et 2026-12-19)
+  - Homme : dev (sonnet)
+
 - [044](missions/044-regle-source-relue.md) · [045](missions/045-spec-consolidee.md) · [046](missions/046-adr-nemeton-emerge-versions.md) · [047](missions/047-titre-release-sans-nom.md) · depuis le cycle 10 (bilan n° 3)
   - Homme : archiviste ×3 (sonnet), dev (sonnet)
   - Mission : règle de preuve, `docs/spec.md` consolidée, ADR 0011-0013, titre des releases

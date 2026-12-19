@@ -1,5 +1,6 @@
 package fr.marculus.core
 
+import fr.marculus.core.nemeton.NemetonEmbarque
 import fr.marculus.core.nemeton.SortiesNemeton
 import fr.marculus.core.nemeton.TarifNemeton
 
@@ -26,6 +27,8 @@ object VolumesMartelage {
         const val EMERGE = "EMERGE"
         const val NON_CUBABLE = "NON_CUBABLE"
         const val NEMETON = "NEMETON"
+        /** EMERGE sans hauteur : motif de la ligne « N tiges sans volume » (règle 3, ADR 0012). */
+        const val MOTIF_EMERGE_NON_CALCULE = "non calculé : EMERGE demande la hauteur totale"
         fun schaeffer(tarif: TarifCubage, numero: Int) = "${tarif.name}:$numero"
         fun forme(f: Double) = "FORME:$f"
     }
@@ -44,10 +47,24 @@ object VolumesMartelage {
         val cubage: String,
         /** Sorties du paquet NEMETON (mission 283) ; `null` hors méthode NEMETON. */
         val nemeton: SortiesNemeton? = null,
+        /** NEMETON, hauteur pas encore saisie : « hauteur à saisir », sans volume, sans refus (décision de Pascal, 2026-12-19). */
+        val sansHauteur: Boolean = false,
     ) {
+        /** Aucun volume du tout : refus du paquet ou hauteur à saisir. Les exports et l'écran montrent « vide », jamais 0. */
+        val volumeVide: Boolean get() = refus != null || sansHauteur
+        /** La sortie [sortie] du paquet manque pour cette tige (jamais reconstruite). */
+        private fun manque(vararg sorties: String) = volumeVide || (nemeton != null && sorties.any { it !in nemeton.valeurs })
+        val tigeVide: Boolean get() = manque(TarifNemeton.V_BOIS_FORT_TIGE)
+        val boisFortTotalVide: Boolean get() = manque(TarifNemeton.V_BOIS_FORT_TOTAL)
+        val houppierVide: Boolean get() = manque(TarifNemeton.V_BOIS_FORT_TIGE, TarifNemeton.V_BOIS_FORT_TOTAL)
+        val aerienVide: Boolean get() = manque(TarifNemeton.V_AERIEN)
+        /** Alerte(s) du paquet à montrer sur la tige : « hors domaine » et incohérence déclarée. */
+        val alerteNemeton: String? get() = nemeton?.let { listOfNotNull(it.alerte, it.incoherence).joinToString(" ; ").ifEmpty { null } }
         /** Motif de refus du paquet NEMETON : la tige est gardée, comptée, sans volume. */
         val refus: String? get() = nemeton?.refus
         val nonCubee: Boolean get() = cubage == Methode.NON_CUBABLE || refus != null
+        /** Motif « sans volume » : texte du paquet (refus NEMETON) ou « non calculé » d'EMERGE ; `null` si la tige a un volume ou attend sa hauteur. */
+        val motifSansVolume: String? get() = refus ?: if (cubage == Methode.NON_CUBABLE) Methode.MOTIF_EMERGE_NON_CALCULE else null
         /** Porteuse d'un volume aérien total : EMERGE, ou NEMETON qui donne cette sortie. */
         val aerien: Boolean get() =
             cubage == Methode.EMERGE || (nemeton != null && refus == null && TarifNemeton.V_AERIEN in nemeton.valeurs)
@@ -82,6 +99,8 @@ object VolumesMartelage {
         val motifsSansVolume: Map<String, Int> = emptyMap(),
         /** Versions du paquet NEMETON ayant servi (une seule en pratique). */
         val versionsNemeton: Set<String> = emptySet(),
+        /** NEMETON : tiges nettes dont la hauteur est à saisir (ligne à part, hors refus). */
+        val nbTigesSansHauteur: Int = 0,
     )
 
     /** Cubage d'une tige sur **sa propre saisie** (classe, essence, hauteur), avec le tarif de son essence. */
@@ -89,6 +108,9 @@ object VolumesMartelage {
         val g = Cubage.surfaceTerriereUnitaire(contexte, tige.classe)
         val t = Cubage.tarifDe(contexte, tige.essence)
         if (t.tarif == TarifCubage.NEMETON) {
+            if (!Cubage.hauteurSaisie(tige.hauteurTexte)) {
+                return CubageTige(0.0, 0.0, 0.0, 0.0, g, Methode.NEMETON, null, sansHauteur = true)
+            }
             val n = Cubage.sortiesNemeton(contexte, tige.essence, tige.classe, tige.hauteurTexte)
             val v = Cubage.volumesUnitaire(contexte, tige.essence, tige.classe, tige.hauteurTexte)
             return CubageTige(v.tige, v.houppier, v.boisFortTotal, v.volumeAerienTotal, g, Methode.NEMETON, n)
@@ -123,6 +145,7 @@ object VolumesMartelage {
         val motifs = LinkedHashMap<String, Int>()
         val versions = LinkedHashSet<String>()
         var nbNemeton = 0
+        var nbSansHauteur = 0
         fun ajouter(c: CubageTige, n: Int) {
             vTige += c.volumeTigeM3 * n
             vHoup += c.volumeHouppierM3 * n
@@ -132,17 +155,17 @@ object VolumesMartelage {
             if (c.nonCubee) nonCubees += n
             if (c.aerien) nbAerien += n
             nbTiges += n
-            val nem = c.nemeton ?: return
-            versions += nem.version
+            if (c.cubage == Methode.NON_CUBABLE) motifs.merge(Methode.MOTIF_EMERGE_NON_CALCULE, n, Int::plus)
+            if (c.cubage != Methode.NEMETON) return
             nbNemeton += n
-            if (nem.refus != null) {
-                motifs.merge(nem.refus!!, n, Int::plus)
-                return
-            }
+            versions += NemetonEmbarque.version
+            if (c.sansHauteur) nbSansHauteur += n
+            c.refus?.let { motifs.merge(it, n, Int::plus) }
+            // M de « sur N sur M » : toutes les tiges NEMETON, refusées et sans hauteur comprises.
             for (sortie in TarifNemeton.SORTIES) {
                 val a = sommes.getOrPut(sortie) { DoubleArray(3) }
                 a[2] += n.toDouble()
-                nem.valeurs[sortie]?.let { x -> a[0] += x * n; a[1] += n.toDouble() }
+                c.nemeton?.valeurs?.get(sortie)?.let { x -> a[0] += x * n; a[1] += n.toDouble() }
             }
         }
         // Une seule règle d'annulation : JournalNet. Une tige PLUS compte ; une annulation
@@ -154,7 +177,7 @@ object VolumesMartelage {
         return Totaux(vTige, vHoup, vTot, vAer, g, nonCubees.coerceAtLeast(0), nbAerien.coerceAtLeast(0), nbTiges.coerceAtLeast(0),
             sommes.mapValues { (_, a) -> SommeSortie(a[0], a[1].toInt().coerceAtLeast(0), a[2].toInt().coerceAtLeast(0)) }
                 .filterValues { it.nbTiges > 0 },
-            motifs.filterValues { it > 0 }, if (nbNemeton > 0) versions else emptySet(),
+            motifs.filterValues { it > 0 }, if (nbNemeton > 0) versions else emptySet(), nbSansHauteur.coerceAtLeast(0),
         )
     }
 }
