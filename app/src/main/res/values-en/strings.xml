@@ -7,6 +7,7 @@
     <string name="tige_action_moins">− (cancel)</string>
     <string name="tige_essence">Species</string>
     <string name="tige_classe">Class / diameter (cm)</string>
+    <string name="tige_classe_hors_grille">Class %1$d outside the %2$d–%3$d grid: please check.</string>
     <string name="tige_quantite">Quantity</string>
     <string name="tige_hauteur">Height (optional)</string>
     <string name="tige_qualite">Quality (optional)</string>
@@ -179,7 +180,10 @@
     <string name="statut_hors_parcelle">Outside parcel</string>
     <string name="statut_sans_proprietaire">No owner</string>
     <string name="statut_parcelle_prefix">Parcel</string>
-    <string name="statut_tiges_sans_position_gnss">%1$d stem(s) with no GNSS position (unassigned).</string>
+    <plurals name="statut_tiges_sans_position_gnss">
+        <item quantity="one">%1$d stem with no GNSS position (unassigned).</item>
+        <item quantity="other">%1$d stems with no GNSS position (unassigned).</item>
+    </plurals>
     <string name="statut_aucun_evenement">No events.</string>
     <string name="statut_filtre_tous">All</string>
     <string name="statut_surface_densite">%1$s ha · %2$s stems/ha · %3$s m²/ha</string>
@@ -191,7 +195,10 @@
     <string name="statut_volume_houppier">Crown volume (7 cm cut-off): %1$s</string>
     <string name="statut_volume_bois_fort_total">Merchantable total volume = stem + crown: %1$s</string>
     <string name="statut_volume_aerien">Total aboveground volume (no cut-off, published EMERGE): %1$s</string>
-    <string name="statut_volume_aerien_couverture">aboveground total over %1$d EMERGE stem(s) out of %2$d</string>
+    <plurals name="statut_volume_aerien_couverture">
+        <item quantity="one">aboveground total over %1$d EMERGE stem out of %2$d</item>
+        <item quantity="other">aboveground total over %1$d EMERGE stems out of %2$d</item>
+    </plurals>
     <string name="statut_volume_parcelle">%1$s m³ · %2$s m³/ha</string>
 
     <!-- Map -->
@@ -203,7 +210,10 @@
     <string name="carte_fond_de_carte">Base map</string>
     <string name="carte_couche_cadastre">IGN cadastre</string>
     <string name="carte_parcelle_titre">Parcel %1$s</string>
-    <string name="carte_parcelle_chiffres">%1$s ha · %2$d stem(s)</string>
+    <plurals name="carte_parcelle_chiffres">
+        <item quantity="one">%1$s ha · %2$d stem</item>
+        <item quantity="other">%1$s ha · %2$d stems</item>
+    </plurals>
     <string name="carte_couches">Displayed layers</string>
     <string name="carte_couche_parcelles">Parcels (%1$d)</string>
     <string name="carte_couche_houppiers">Crowns (%1$d)</string>
@@ -447,6 +457,11 @@
     <string name="apropos_donnees_ifn">Suggested Schaeffer tariff numbers: French National Forest Inventory data (%1$s) © IGN — Licence Ouverte Etalab 2.0; PPtools method (M. Bruciamacchie).</string>
     <string name="apropos_github">Open on GitHub</string>
     <string name="voix_lot_annonce">lot number %1$d</string>
+    <string name="voix_nemeton_refus_hauteur">refused: height too low</string>
+    <string name="voix_nemeton_refus_diametre">refused: invalid diameter</string>
+    <string name="voix_nemeton_refus_essence">refused: species not covered</string>
+    <string name="voix_nemeton_hors_domaine">out of range</string>
+    <string name="voix_nemeton_incoherence">package inconsistency</string>
     <string name="creation_affouage">Firewood allotment (affouage)</string>
     <string name="creation_affouage_volume_max">Maximum volume per lot (m³)</string>
     <string name="creation_affouage_aide">Lots start at 1. Each stem\'s volume is added up; once the lot reaches the maximum volume, the next stem opens the next lot. The lot number is announced for every stem. For each species, the lot counts the ticked parts: the stem, the crown, or both. With EMERGE, a stem without height adds no volume.</string>
@@ -525,12 +540,21 @@
     <string name="statut_nemeton_biomasse">Aboveground biomass</string>
     <string name="statut_nemeton_carbone">Aboveground carbon</string>
     <string name="statut_nemeton_ligne">NEMETON — %1$s: %2$s</string>
-    <string name="statut_nemeton_couverture">%1$s over %2$d stems out of %3$d</string>
-    <string name="statut_nemeton_sans_volume">%1$d stem(s) without volume</string>
+    <plurals name="statut_nemeton_couverture">
+        <item quantity="one">%1$s over %2$d stem out of %3$d</item>
+        <item quantity="other">%1$s over %2$d stems out of %3$d</item>
+    </plurals>
+    <plurals name="statut_nemeton_sans_volume">
+        <item quantity="one">%1$d stem without volume</item>
+        <item quantity="other">%1$d stems without volume</item>
+    </plurals>
     <string name="apropos_nemeton">NEMETON tariff: package %1$s embedded, formulas and constants from the tarif-nemeton repository.</string>
     <string name="statut_nemeton_absente">— (not provided by NEMETON for this species)</string>
     <string name="statut_nemeton_provisoire">NEMETON tariff %1$s: values not validated in the field</string>
-    <string name="statut_nemeton_sans_hauteur">%1$d stem(s) without height</string>
+    <plurals name="statut_nemeton_sans_hauteur">
+        <item quantity="one">%1$d stem without height</item>
+        <item quantity="other">%1$d stems without height</item>
+    </plurals>
     <string name="statut_nemeton_hauteur_a_saisir">height to enter</string>
     <string name="apropos_emerge">EMERGE tariff: Deleuze et al. (2014), ONF RDV Techniques no. 44; R port gftools::TarEmerge.</string>
     <string name="statut_motif_emerge_non_calcule">not computed: EMERGE needs the total height</string>

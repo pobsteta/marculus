@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import io.github.pobsteta.marculus.ui.feuille.avertirNemeton
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -192,6 +193,7 @@ fun StatutHistoriqueScreen(
             edition = true,
             essencesContexte = contexte?.essences?.map { it.nom } ?: emptyList(),
             qualites = qualitesArbre,
+            axe = contexte?.axe,
             actionInitiale = t.action,
             essenceInitiale = t.essence,
             classeInitiale = t.classe.toString(),
@@ -286,7 +288,7 @@ private fun OngletStatut(contexte: Contexte, totaux: Map<CompteurCle, Int>, jour
                         // Contexte mixte : l'aérien total ne somme que les tiges EMERGE, on le dit.
                         if (volumes.nbTigesAerien < volumes.nbTiges) {
                             Text(
-                                stringResource(R.string.statut_volume_aerien_couverture, volumes.nbTigesAerien, volumes.nbTiges),
+                                pluralStringResource(R.plurals.statut_volume_aerien_couverture, volumes.nbTigesAerien, volumes.nbTigesAerien, volumes.nbTiges),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.outline,
                             )
@@ -603,7 +605,7 @@ private fun OngletParcelles(contexte: Contexte, journal: List<Tige>, parcelles: 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        stringResource(R.string.statut_tiges_sans_position_gnss, sansPosition),
+                        pluralStringResource(R.plurals.statut_tiges_sans_position_gnss, sansPosition, sansPosition),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline,
                     )
@@ -876,7 +878,7 @@ private fun BlocNemeton(volumes: VolumesMartelage.Totaux, contexte: Contexte, lo
             Text(stringResource(R.string.statut_nemeton_ligne, libelle, valeur), style = MaterialTheme.typography.titleSmall)
             if (l.total != null && l.partielle) {
                 Text(
-                    stringResource(R.string.statut_nemeton_couverture, libelle, l.nbAvec, l.nbTiges),
+                    pluralStringResource(R.plurals.statut_nemeton_couverture, l.nbAvec, libelle, l.nbAvec, l.nbTiges),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 )
             }
@@ -890,7 +892,7 @@ private fun BlocNemeton(volumes: VolumesMartelage.Totaux, contexte: Contexte, lo
         }
         if (volumes.nbTigesSansHauteur > 0) {
             Text(
-                stringResource(R.string.statut_nemeton_sans_hauteur, volumes.nbTigesSansHauteur),
+                pluralStringResource(R.plurals.statut_nemeton_sans_hauteur, volumes.nbTigesSansHauteur, volumes.nbTigesSansHauteur),
                 modifier = Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
             )
         }
@@ -904,7 +906,7 @@ private fun BlocSansVolume(volumes: VolumesMartelage.Totaux) {
     if (sansVolume.isEmpty()) return
     Column {
         Text(
-            stringResource(R.string.statut_nemeton_sans_volume, sansVolume.values.sum()),
+            pluralStringResource(R.plurals.statut_nemeton_sans_volume, sansVolume.values.sum(), sansVolume.values.sum()),
             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
         )
         sansVolume.forEach { (motif, n) ->

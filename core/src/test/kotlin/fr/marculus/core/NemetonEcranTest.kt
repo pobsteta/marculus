@@ -210,7 +210,7 @@ class NemetonEcranTest {
         assertEquals("", col(b, "VolumeTigeM3")) // hauteur à saisir : vide, pas de motif de refus
         assertEquals("", col(b, "Motif"))
         // les douze premières colonnes et les anciennes restent à leur place : un lecteur ancien lit encore
-        assertEquals("Horodatage", entete[0]); assertEquals("Cubage", entete[19]); assertEquals("VolumeAerienTotalM3", entete[22]); assertEquals(28, entete.size)
+        assertEquals("Horodatage", entete[0]); assertEquals("Cubage", entete[19]); assertEquals("VolumeAerienTotalM3", entete[22]); assertEquals(31, entete.size)
     }
 
     /**

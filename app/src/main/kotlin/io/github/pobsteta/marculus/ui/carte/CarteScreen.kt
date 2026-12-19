@@ -464,10 +464,12 @@ fun CarteScreen(
                 pcl.foret,
                 pcl.commune,
             ).joinToString(" · ")
-            val chiffres = context.getString(
-                R.string.carte_parcelle_chiffres,
+            val nbTiges = tigesParParcelle[pcl.id] ?: 0
+            val chiffres = context.resources.getQuantityString(
+                R.plurals.carte_parcelle_chiffres,
+                nbTiges,
                 String.format(Locale.getDefault(), "%.2f", pcl.surfaceHa),
-                tigesParParcelle[pcl.id] ?: 0,
+                nbTiges,
             )
             val details = listOf(foncier, chiffres).filter { it.isNotBlank() }.joinToString("\n")
             pcl.anneaux.forEach { anneau ->

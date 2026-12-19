@@ -66,6 +66,10 @@ _lit `docs/spec.md` § 15 (reste à faire)._
 
 ## Terminé
 
+- 284 (mission de nemetonplateforme) · suites NEMETON : pluriels, « % houppier », format 11, classe hors grille, voix
+  - Homme : dev (sonnet), donner
+  - Livré : PR vers `main` en relecture (fusion par l'orchestrateur, sur délégation de Pascal) ; preuve `NemetonSuitesTest`
+
 - 283 (mission de nemetonplateforme, temps 2) · NEMETON à l'écran, aux lots et aux exports
   - Homme : dev (sonnet), donner ; captures du Statut par l'orchestrateur
   - Mission : décisions de Pascal du 2026-12-18 (sortie absente, lots T/H, provisoire, refus) et du 2026-12-19 (tige sans hauteur, lignes générales masquées en tout NEMETON)

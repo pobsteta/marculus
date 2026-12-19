@@ -286,6 +286,10 @@ class SauvegardeRepository(
                 put("versionNemeton", nem.version); put("essenceNemeton", nem.essence); put("niveauRepliNemeton", nem.niveauRepli)
                 putOpt("motif", nem.refus); putOpt("alerteNemeton", it.alerteNemeton)
             }
+            // Format 11 (mission 284) : sorties par arbre, clés ABSENTES quand le paquet ne les donne pas.
+            it.menuBoisM3?.let { v -> put("menuBoisM3", v) }
+            it.biomasseAerienneT?.let { v -> put("biomasseAerienneT", v) }
+            it.carboneAerienT?.let { v -> put("carboneAerienT", v) }
         }
         affouage?.let { if (!it.vide) put("affouageLotM3", it.lotM3) }
     }

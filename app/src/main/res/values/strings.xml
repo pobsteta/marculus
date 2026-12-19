@@ -9,6 +9,7 @@
     <string name="tige_action_moins">− (annuler)</string>
     <string name="tige_essence">Essence</string>
     <string name="tige_classe">Classe / diamètre (cm)</string>
+    <string name="tige_classe_hors_grille">Classe %1$d hors de la grille %2$d–%3$d : vérifier.</string>
     <string name="tige_quantite">Quantité</string>
     <string name="tige_hauteur">Hauteur (option)</string>
     <string name="tige_qualite">Qualité (option)</string>
@@ -181,7 +182,10 @@
     <string name="statut_hors_parcelle">Hors parcelle</string>
     <string name="statut_sans_proprietaire">Sans propriétaire</string>
     <string name="statut_parcelle_prefix">Parcelle</string>
-    <string name="statut_tiges_sans_position_gnss">%1$d tige(s) sans position GNSS (non rattachées).</string>
+    <plurals name="statut_tiges_sans_position_gnss">
+        <item quantity="one">%1$d tige sans position GNSS (non rattachée).</item>
+        <item quantity="other">%1$d tiges sans position GNSS (non rattachées).</item>
+    </plurals>
     <string name="statut_aucun_evenement">Aucun événement.</string>
     <string name="statut_filtre_tous">Tous</string>
     <string name="statut_surface_densite">%1$s ha · %2$s tiges/ha · %3$s m²/ha</string>
@@ -193,7 +197,10 @@
     <string name="statut_volume_houppier">Volume houppier (découpe 7 cm) : %1$s</string>
     <string name="statut_volume_bois_fort_total">Volume bois fort total = tige + houppier : %1$s</string>
     <string name="statut_volume_aerien">Volume aérien total (sans découpe, EMERGE publié) : %1$s</string>
-    <string name="statut_volume_aerien_couverture">aérien total sur %1$d tige(s) EMERGE sur %2$d</string>
+    <plurals name="statut_volume_aerien_couverture">
+        <item quantity="one">aérien total sur %1$d tige EMERGE sur %2$d</item>
+        <item quantity="other">aérien total sur %1$d tiges EMERGE sur %2$d</item>
+    </plurals>
     <string name="statut_volume_parcelle">%1$s m³ · %2$s m³/ha</string>
 
     <!-- Carte -->
@@ -205,7 +212,10 @@
     <string name="carte_fond_de_carte">Fond de carte</string>
     <string name="carte_couche_cadastre">Cadastre IGN</string>
     <string name="carte_parcelle_titre">Parcelle %1$s</string>
-    <string name="carte_parcelle_chiffres">%1$s ha · %2$d tige(s)</string>
+    <plurals name="carte_parcelle_chiffres">
+        <item quantity="one">%1$s ha · %2$d tige</item>
+        <item quantity="other">%1$s ha · %2$d tiges</item>
+    </plurals>
     <string name="carte_couches">Couches affichées</string>
     <string name="carte_couche_parcelles">Parcelles (%1$d)</string>
     <string name="carte_couche_houppiers">Houppiers (%1$d)</string>
@@ -449,6 +459,11 @@
     <string name="apropos_donnees_ifn">Numéros de tarif Schaeffer proposés : données de l\'Inventaire forestier national (%1$s) © IGN — Licence Ouverte Etalab 2.0 ; méthode PPtools (M. Bruciamacchie).</string>
     <string name="apropos_github">Ouvrir sur GitHub</string>
     <string name="voix_lot_annonce">lot numéro %1$d</string>
+    <string name="voix_nemeton_refus_hauteur">refus : hauteur trop basse</string>
+    <string name="voix_nemeton_refus_diametre">refus : diamètre invalide</string>
+    <string name="voix_nemeton_refus_essence">refus : essence non couverte</string>
+    <string name="voix_nemeton_hors_domaine">hors domaine</string>
+    <string name="voix_nemeton_incoherence">incohérence du paquet</string>
     <string name="creation_affouage">Affouage</string>
     <string name="creation_affouage_volume_max">Volume maximal d\'un lot (m³)</string>
     <string name="creation_affouage_aide">Les lots démarrent à 1. Le volume de chaque tige est cumulé ; dès que le lot atteint le volume maximal, la tige suivante ouvre le lot suivant. Le numéro de lot est annoncé à chaque tige. Pour chaque essence, le lot compte les parties cochées : la tige, le houppier, ou les deux. En EMERGE, une tige sans hauteur ne compte pas dans le volume.</string>
@@ -527,12 +542,21 @@
     <string name="statut_nemeton_biomasse">Biomasse aérienne</string>
     <string name="statut_nemeton_carbone">Carbone aérien</string>
     <string name="statut_nemeton_ligne">NEMETON — %1$s : %2$s</string>
-    <string name="statut_nemeton_couverture">%1$s sur %2$d tiges sur %3$d</string>
-    <string name="statut_nemeton_sans_volume">%1$d tige(s) sans volume</string>
+    <plurals name="statut_nemeton_couverture">
+        <item quantity="one">%1$s sur %2$d tige sur %3$d</item>
+        <item quantity="other">%1$s sur %2$d tiges sur %3$d</item>
+    </plurals>
+    <plurals name="statut_nemeton_sans_volume">
+        <item quantity="one">%1$d tige sans volume</item>
+        <item quantity="other">%1$d tiges sans volume</item>
+    </plurals>
     <string name="apropos_nemeton">Tarif NEMETON : paquet %1$s embarqué, formules et constantes du dépôt tarif-nemeton.</string>
     <string name="statut_nemeton_absente">— (non fourni par NEMETON pour cette essence)</string>
     <string name="statut_nemeton_provisoire">Tarif NEMETON %1$s : valeurs non validées sur le terrain</string>
-    <string name="statut_nemeton_sans_hauteur">%1$d tige(s) sans hauteur</string>
+    <plurals name="statut_nemeton_sans_hauteur">
+        <item quantity="one">%1$d tige sans hauteur</item>
+        <item quantity="other">%1$d tiges sans hauteur</item>
+    </plurals>
     <string name="statut_nemeton_hauteur_a_saisir">hauteur à saisir</string>
     <string name="apropos_emerge">Tarif EMERGE : Deleuze et al. (2014), RDV Techniques ONF n° 44 ; portage R gftools::TarEmerge.</string>
     <string name="statut_motif_emerge_non_calcule">non calculé : EMERGE demande la hauteur totale</string>

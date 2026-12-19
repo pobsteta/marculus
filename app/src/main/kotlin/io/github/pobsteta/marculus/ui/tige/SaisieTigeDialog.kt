@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.marculus.core.model.ActionTige
+import fr.marculus.core.model.AxeClasses
 import io.github.pobsteta.marculus.R
 
 /**
@@ -45,6 +46,8 @@ fun SaisieTigeDialog(
     quantiteInitiale: String = "1",
     hauteurInitiale: String = "",
     qualiteInitiale: String = "",
+    /** Grille du contexte : une classe hors grille est acceptée avec un avertissement non bloquant (mission 284). */
+    axe: AxeClasses? = null,
     onAnnuler: () -> Unit,
     onValider: (ActionTige, String, Int, Int, String?, String?) -> Unit,
 ) {
@@ -93,6 +96,9 @@ fun SaisieTigeDialog(
                     value = classe,
                     onValueChange = { saisie -> classe = saisie.filter { it.isDigit() } },
                     label = { Text(stringResource(R.string.tige_classe)) },
+                    supportingText = classe.toIntOrNull()?.takeIf { axe != null && axe.horsGrille(it) }?.let { c ->
+                        { Text(stringResource(R.string.tige_classe_hors_grille, c, axe!!.min, axe.max)) }
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),

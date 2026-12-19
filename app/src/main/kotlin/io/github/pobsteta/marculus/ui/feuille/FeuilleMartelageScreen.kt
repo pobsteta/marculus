@@ -348,6 +348,7 @@ fun FeuilleMartelageScreen(
             edition = false,
             essencesContexte = ctxLibre?.essences?.map { it.nom } ?: emptyList(),
             qualites = qualitesArbre,
+            axe = ctxLibre?.axe,
             quantiteInitiale = (ctxLibre?.increment ?: 1).toString(),
             onAnnuler = { saisieLibre = false },
             onValider = { action, essence, classe, quantite, hauteur, qualite ->
