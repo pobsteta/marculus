@@ -27,8 +27,8 @@ object VolumesMartelage {
         const val EMERGE = "EMERGE"
         const val NON_CUBABLE = "NON_CUBABLE"
         const val NEMETON = "NEMETON"
-        /** EMERGE sans hauteur : motif de la ligne « N tiges sans volume » (règle 3, ADR 0012). */
-        const val MOTIF_EMERGE_NON_CALCULE = "non calculé : EMERGE demande la hauteur totale"
+        /** EMERGE sans hauteur : CLÉ du motif (le texte traduit est la ressource `statut_motif_emerge_non_calcule` de :app) de la ligne « N tiges sans volume » (règle 3, ADR 0012). */
+        const val MOTIF_EMERGE_NON_CALCULE = "EMERGE_NON_CALCULE"
         fun schaeffer(tarif: TarifCubage, numero: Int) = "${tarif.name}:$numero"
         fun forme(f: Double) = "FORME:$f"
     }

@@ -53,8 +53,9 @@ import java.util.Locale
 object ExportCsv {
     private const val SEP = ";"
 
-    /** Version du format, lue par Nemeton : son absence désigne le format 1, non réimportable. */
     /**
+     * Version du format, lue par Nemeton : son absence désigne le format 1, non réimportable.
+     *
      * Format 10 (mission 283) : tarif NEMETON. Colonnes **ajoutées en fin de ligne** du journal, après `VolumeAerienTotalM3`
      * (28 colonnes) : `VersionNemeton` (version du paquet, sur chaque ligne cubée par NEMETON), `EssenceNemeton` (essence
      * utilisée après repli), `NiveauRepliNemeton` (`essence`, `genre`, `classe`), `Motif` (texte de refus du paquet) et
@@ -102,9 +103,9 @@ object ExportCsv {
         sb.appendLine("MillesimeTarifs${SEP}${champ(contexte.millesimeTarifs.orEmpty())}")
         // Format 8 : parties comptées au lot d'affouage, par essence.
         sb.appendLine("PartsLot${SEP}${champ(partsLot(contexte))}")
-        // Format 9 : volume aérien total EMERGE (sans découpe) ; vide si aucune essence n'est en EMERGE.
+        // Format 9 : volume aérien total (EMERGE, et NEMETON depuis le format 10) ; vide si aucune essence n'est en EMERGE ni NEMETON.
         sb.appendLine("VolumeAerienTotalM3${SEP}${if (Cubage.aEmerge(contexte) || Cubage.aNemeton(contexte)) decimal(totauxVolumes.volumeAerienTotalM3, DECIMALES_TOTAL) else ""}")
-        // Contexte mixte : le volume aérien total ne somme que les tiges cubées par EMERGE ; leur nombre est donné ici
+        // Contexte mixte : le volume aérien total ne somme que les tiges cubées par EMERGE ou NEMETON ; leur nombre est donné ici
         // (les autres tiges ont une cellule vide dans le journal). Vide si aucune essence n'est en EMERGE.
         sb.appendLine("NbTigesVolumeAerien${SEP}${if (Cubage.aEmerge(contexte) || Cubage.aNemeton(contexte)) totauxVolumes.nbTigesAerien.toString() else ""}")
         sb.appendLine("Journal${SEP}${if (net) "NET" else "COMPLET"}")

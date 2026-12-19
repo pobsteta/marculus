@@ -533,4 +533,5 @@
     <string name="statut_nemeton_sans_hauteur">%1$d stem(s) without height</string>
     <string name="statut_nemeton_hauteur_a_saisir">height to enter</string>
     <string name="apropos_emerge">EMERGE tariff: Deleuze et al. (2014), ONF RDV Techniques no. 44; R port gftools::TarEmerge.</string>
+    <string name="statut_motif_emerge_non_calcule">not computed: EMERGE needs the total height</string>
 </resources>

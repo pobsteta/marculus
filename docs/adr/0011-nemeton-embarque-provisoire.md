@@ -91,9 +91,9 @@ le 2026-12-18 ; la 6 est close (mission 281) ; la 5 est rendue par le modèle ch
 2. Lots d'affouage : T = bois fort tige ; H = bois fort total − bois fort tige ; menu bois non compté ; la part de houppier
    en % ne s'applique pas (champ grisé comme en EMERGE).
 3. Mention : une ligne sous les volumes de l'écran Statut et dans « À propos », lue dans la version du paquet
-   (`NemetonEmbarque.mentionProvisoire`, absente quand le nom de version ne dit plus « provisoire ») ; pas de marque par
+   (`NemetonEmbarque.provisoire` + ressource traduite `statut_nemeton_provisoire`, absente quand le nom de version ne dit plus « provisoire ») ; pas de marque par
    arbre ; version du paquet dans le CSV (format 10, colonne `VersionNemeton`) et le `.marsync` (`versionNemeton`) ;
-   l'alerte « hors domaine » est dite à la saisie (avertissement) et exportée (`AlerteNemeton`).
+   l'alerte « hors domaine » est dite à la saisie par tous les chemins (dictée, bouton H, saisie libre, historique : `Cubage.avertissementNemeton`, testée) et exportée (`AlerteNemeton`).
 4. Refus : avertissement non bloquant (texte du paquet tel quel), tige gardée et comptée sans volume, ligne
    « N tiges sans volume » et motifs à l'écran Statut, volume vide et colonne `Motif` dans les exports.
 

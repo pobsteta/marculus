@@ -303,6 +303,16 @@ object Cubage {
             )
     }
 
+    /**
+     * Texte de l'avertissement à dire à la saisie d'une tige NEMETON : refus, sinon alerte « hors domaine », plus l'incohérence
+     * déclarée par le paquet, tels quels. `null` si l'essence n'est pas en NEMETON, si la hauteur manque, ou s'il n'y a rien à dire.
+     */
+    fun avertissementNemeton(contexte: Contexte, essence: String, classe: Int, hauteurTexte: String?): String? {
+        if (tarifDe(contexte, essence).tarif != TarifCubage.NEMETON || !hauteurSaisie(hauteurTexte)) return null
+        val n = sortiesNemeton(contexte, essence, classe, hauteurTexte)
+        return listOfNotNull(n.refus ?: n.alerte, n.incoherence).joinToString(" ; ").ifEmpty { null }
+    }
+
     /** Une hauteur totale est saisie (sinon la tige NEMETON attend sa hauteur : « hauteur à saisir », sans refus). */
     fun hauteurSaisie(hauteurTexte: String?): Boolean = HauteurParser.parse(hauteurTexte ?: "").hauteurTotale != null
 

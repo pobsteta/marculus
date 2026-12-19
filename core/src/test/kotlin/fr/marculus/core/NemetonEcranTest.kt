@@ -255,4 +255,18 @@ class NemetonEcranTest {
         assertTrue(!Cubage.masqueVolumesGeneraux(aucun) && !Cubage.aTarif(aucun))
         assertTrue(!Cubage.masqueVolumesGeneraux(ctx().copy(tarifsEssence = emptyMap(), tarif = TarifCubage.SCHAEFFER_RAPIDE)))
     }
+
+    @Test
+    fun `avertissement a la saisie - refus, alerte, sans hauteur, hors NEMETON`() {
+        assertEquals(TarifNemeton.TEXTE_REFUS, Cubage.avertissementNemeton(ctx(), "Hêtre", 40, "1"))
+        assertEquals(TarifNemeton.TEXTE_ALERTE, Cubage.avertissementNemeton(ctx(), "Hêtre", 40, "4"))
+        assertNull(Cubage.avertissementNemeton(ctx(), "Hêtre", 40, "25")) // dans le domaine : rien à dire
+        assertNull(Cubage.avertissementNemeton(ctx(), "Hêtre", 40, null)) // hauteur à saisir : aucun message
+        assertNull(Cubage.avertissementNemeton(ctx(), "Hêtre", 40, ""))
+        val emerge = ctx().copy(tarifsEssence = mapOf("Hêtre" to TarifEssence(TarifCubage.EMERGE)))
+        assertNull(Cubage.avertissementNemeton(emerge, "Hêtre", 40, "1")) // essence non NEMETON
+        // l'incohérence est dite avec le texte du paquet, à la suite
+        val inc = fr.marculus.core.nemeton.SortiesNemeton(mapOf(TarifNemeton.V_BOIS_FORT_TIGE to 1.0), TarifNemeton.TEXTE_ALERTE, null, TarifNemeton.TEXTE_INCOHERENCE, "x", "essence", "v")
+        assertEquals("${TarifNemeton.TEXTE_ALERTE} ; ${TarifNemeton.TEXTE_INCOHERENCE}", listOfNotNull(inc.refus ?: inc.alerte, inc.incoherence).joinToString(" ; "))
+    }
 }

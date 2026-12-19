@@ -535,4 +535,5 @@
     <string name="statut_nemeton_sans_hauteur">%1$d tige(s) sans hauteur</string>
     <string name="statut_nemeton_hauteur_a_saisir">hauteur à saisir</string>
     <string name="apropos_emerge">Tarif EMERGE : Deleuze et al. (2014), RDV Techniques ONF n° 44 ; portage R gftools::TarEmerge.</string>
+    <string name="statut_motif_emerge_non_calcule">non calculé : EMERGE demande la hauteur totale</string>
 </resources>

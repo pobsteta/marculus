@@ -171,7 +171,7 @@
   (`TarifNemeton.kt` l. 74-105 (repli, refus), 242 et 286 (motifs d'alerte), 388-396 (textes), `SortiesNemeton.kt` l. 19-20). **Repli D5** (genre, puis classe « autres ») lu dans
   `ifn_vers_tarif.csv` et `correspondance_marculus_ifn.csv` ; l'essence utilisée et le niveau de repli accompagnent
   chaque résultat. `ifn_vers_tarif.csv` l. 43 (pin maritime) et `correspondance_marculus_ifn.csv` l. 53 (PEX). Brief : `~/dev/briefs/vers-marculus/2026-11-28-reponse-marculus-paquet-0-5.md`.
-- **Pas branché** (temps 2 de la mission 281, après les réponses de Pascal) : aucun fichier de `:app` ni de `:data` n'appelle `TarifNemeton` ni `PaquetNemeton` (`grep -rl`, vide).
+- **Branché** (mission 283) : `:core` (`Cubage.kt` `sortiesNemeton`, `VolumesMartelage.kt`, `NemetonEmbarque.kt`), `:data` (`SauvegardeRepository.kt` : champs `.marsync`), `:app` (choix du tarif `CreationContexteScreen.kt`, écran Statut `StatutHistoriqueScreen.kt`, avertissement de saisie `AvertissementNemeton.kt`, « À propos » `ListeContextesScreen.kt`).
   Le résultat reste **provisoire** tant que le paquet l'est. Le branchement (écran, exports, lots, « À propos ») est le
   cycle 11 (§ 15). Décision : ADR 0011 (`docs/adr/0011-nemeton-embarque-provisoire.md`, PR #98 `178275d`, fusionnée sur `main`).
 - **Codes IFN des essences** (mission 037, PR #85, `04c5bf2`) : table de revue de 59 noms et onze décisions de Pascal
@@ -353,7 +353,7 @@
   (ADR 0011, note du 2026-12-18 ; preuve `NemetonEcranTest`). Reprise 1 : alerte sur la ligne de l'arbre, « N tiges sans
   hauteur », refus et incohérence vides partout, « non calculé » d'EMERGE dans « N tiges sans volume ».
 - 🔜 **Monter `terrain`** (épinglé `v0.5.0`) : agent NTRIP obligatoire, versions calendaires de `terrain`.
-- 🔜 **Statut dit combien de tiges EMERGE n'ont pas de volume faute de hauteur** ; **aérien total négatif** des perches très
+- ✅ Statut dit combien de tiges n'ont pas de volume, EMERGE compris (mission 283) · 🔜 **aérien total négatif** des perches très
   élancées (hêtre C 10 cm, H 45 m : −0,00488 m³, journal l. 382-383).
 - 🔜 Échelon **forêt** de `tarifsProposes` (ADR 0003, non livré).
 - 🔜 Traçabilité des hauteurs estimées (MNH) contre mesurées ; foncier structuré ; synchro réseau ; bouton Flic 2.

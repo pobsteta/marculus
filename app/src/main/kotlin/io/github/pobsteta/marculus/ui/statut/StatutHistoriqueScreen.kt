@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import io.github.pobsteta.marculus.ui.feuille.avertirNemeton
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -201,6 +202,7 @@ fun StatutHistoriqueScreen(
             onValider = { action, essence, classe, quantite, hauteur, qualite ->
                 scopeStatut.launch {
                     repository.modifierTige(t.uuid, t.contexteId, essence, classe, action, quantite, hauteur, qualite)
+                    if (action == ActionTige.PLUS) avertirNemeton(context, contexte, essence, classe, hauteur)
                 }
                 tigeEnEdition = null
             },
@@ -837,7 +839,7 @@ private fun OngletHistorique(contexte: Contexte, journal: List<Tige>, onEdit: (T
                             Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                         }
                         // Alerte du paquet NEMETON (« hors domaine », incohérence) ou motif de refus, sur la ligne de l'arbre.
-                        (cubageTige?.alerteNemeton ?: cubageTige?.motifSansVolume)?.let {
+                        (cubageTige?.alerteNemeton ?: cubageTige?.motifSansVolume?.let { m -> libelleMotif(m) })?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -906,7 +908,12 @@ private fun BlocSansVolume(volumes: VolumesMartelage.Totaux) {
             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
         )
         sansVolume.forEach { (motif, n) ->
-            Text("$n × $motif", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text("$n × ${libelleMotif(motif)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }
+
+/** Motif d'une tige sans volume : la clé EMERGE est traduite ; le texte de refus du paquet NEMETON reste tel quel (décision 4). */
+@Composable
+private fun libelleMotif(motif: String): String =
+    if (motif == VolumesMartelage.Methode.MOTIF_EMERGE_NON_CALCULE) stringResource(R.string.statut_motif_emerge_non_calcule) else motif

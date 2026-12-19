@@ -509,12 +509,8 @@ fun sessionMartelage(
     ) {
         val ctx = contexte ?: return
         retourSensoriel()
-        // NEMETON (décisions 3 et 4, 2026-12-18) : refus ou alerte du paquet dits tels quels, sans bloquer ; la tige est gardée.
-        // Hauteur pas encore saisie : AUCUN message (« hauteur à saisir », décision de Pascal du 2026-12-19).
-        if (Cubage.tarifDe(ctx, essence).tarif == TarifCubage.NEMETON && Cubage.hauteurSaisie(hauteurTexte)) {
-            val n = Cubage.sortiesNemeton(ctx, essence, classe, hauteurTexte)
-            listOfNotNull(n.refus ?: n.alerte, n.incoherence).joinToString(" ; ").ifEmpty { null }?.let { Toast.makeText(androidContext, it, Toast.LENGTH_LONG).show() }
-        }
+        // NEMETON : avertissement non bloquant (refus, hors domaine, incohérence) ; rien tant que la hauteur manque.
+        avertirNemeton(androidContext, ctx, essence, classe, hauteurTexte)
         val cle = CompteurCle(essence, classe)
         val nouveauTotal = (totaux[cle] ?: 0) + ctx.increment
         // Le lot est calculé avant l'écriture pour être dit sans attendre ; ce qui est dit est
@@ -583,6 +579,7 @@ fun sessionMartelage(
                 dire(messageRienAAnnuler, "vocal", remplacer = true)
             } else {
                 scope.launch { repository.annoterHauteur(cible.uuid, texte) }
+                avertirNemeton(androidContext, contexte, cible.essence, cible.classe, texte)
                 dire(annonceHauteur(androidContext, texte), "vocal", remplacer = true)
             }
         }
@@ -667,6 +664,7 @@ fun sessionMartelage(
         saisirLibre = { action, essence, classe, quantite, hauteur, qualite ->
             if (action == ActionTige.PLUS) {
                 // Saisie libre : sans annonce, mais la tige compte dans le lot ouvert.
+                avertirNemeton(androidContext, contexte, essence, classe, hauteur)
                 inserer(essence, classe, quantite, hauteur, qualite, contexte?.let { prochainLot(it) })
             } else {
                 scope.launch {

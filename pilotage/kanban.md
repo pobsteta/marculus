@@ -44,7 +44,7 @@ _lit `docs/spec.md` § 15 (reste à faire)._
 - Champ « % houpp. » à 2 décimales, ligne de source à 1 (« 7,41 » / « 7,4 % ») ; coefficient de forme encore « 0.5 » en français · décision de Pascal du 2026-11-10 : au bac à sable · depuis le cycle 8
 - Release en double possible si l'on relance la CI d'un ancien commit suivi de pilotage seul (même code, jamais moins ; relecteur de la 031) · depuis le cycle 8
 - GitHub Actions n'a pas déclenché la CI de la PR #67 ni du push fe01907 (2026-11-10) : à surveiller · depuis le cycle 8
-- Statut dit combien de tiges EMERGE n'ont pas de volume faute de hauteur (aujourd'hui 0 m³ sans le dire : `Cubage.kt` l. 250 et l. 279 ; seule « N tige(s) EMERGE sur M » le laisse deviner, `StatutHistoriqueScreen.kt` l. 283) · constat sur le téléphone, « Sombernon Test », 2026-11-27 ; décision de Pascal du 2026-11-27 : au bac à sable · depuis le cycle 8
+- ~~Statut dit combien de tiges EMERGE n'ont pas de volume faute de hauteur~~ : fait par la PR #103 (mission 283, en relecture)
 - Brancher NEMETON dans l'application (tarif d'un contexte, écran Statut, exports, lots d'affouage), à partir du moteur (039) et de la table des essences décidée (037) · questions de sens à Pascal : volumes montrés quand une sortie manque (pas de bois fort tige des feuillus, pas de bois fort total des résineux), parts tige / houppier d'un lot, mention « provisoire », « hauteur impossible » à l'écran ; ADR 0011 ; « À propos » : citer la source d'EMERGE (Deleuze et al. 2014) et le tarif NEMETON (version du paquet, « provisoire ») — absentes en v2026.11.5, capture du 2026-11-27, décision de Pascal du 2026-11-27 · depuis le cycle 9
 - Brief vers `nemeton` : son port R (`~/dev/nemeton/R/ifn_tarifs.R` l. 131 et l. 140) copie les règles 1,4 m et 0,95 → 0,8 de Marculus ; à écrire après la fusion de 042 · depuis le cycle 10
 - EMERGE : volume aérien total négatif pour les perches très élancées (hêtre C 10 cm, H 45 m : −0,00488 m³ ; terme c·H/c13 de formTot, pas la règle 2) · testeur de la 041, 2026-11-27 · depuis le cycle 10
@@ -58,6 +58,9 @@ _lit `docs/spec.md` § 15 (reste à faire)._
 
 ## Planifié
 
+- 283 · PR #103 (EN RELECTURE, pas fusionnée ; reprise 4) · NEMETON à l'écran, aux lots et aux exports (décisions de Pascal du 2026-12-18 et 2026-12-19)
+  - Homme : dev (sonnet)
+
 
 
 
@@ -65,8 +68,6 @@ _lit `docs/spec.md` § 15 (reste à faire)._
 
 ## Terminé
 
-- 283 · PR #103 (relecture, reprise 1) · NEMETON à l'écran, aux lots et aux exports (décisions de Pascal du 2026-12-18 et 2026-12-19)
-  - Homme : dev (sonnet)
 
 - [044](missions/044-regle-source-relue.md) · [045](missions/045-spec-consolidee.md) · [046](missions/046-adr-nemeton-emerge-versions.md) · [047](missions/047-titre-release-sans-nom.md) · depuis le cycle 10 (bilan n° 3)
   - Homme : archiviste ×3 (sonnet), dev (sonnet)

@@ -42,7 +42,7 @@ class ExportCsvPartsLotTest {
     private fun f4(x: Double) = "%.4f".format(Locale.ROOT, x)
 
     @Test
-    fun `le format est 9`() {
+    fun `le format est 10`() {
         assertEquals(10, ExportCsv.FORMAT)
         val lignes = ExportCsv.contexteCsv(ctx, emptyList()).split("\n")
         assertEquals("FormatCsv;10", lignes[1])
