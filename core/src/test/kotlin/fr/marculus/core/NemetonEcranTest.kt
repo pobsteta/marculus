@@ -241,4 +241,18 @@ class NemetonEcranTest {
         assertEquals(2, bio.nbAvec); assertEquals(5, bio.nbTiges)
         assertEquals(ctx().let { Cubage.sortiesNemeton(it, "Hêtre", 40, "25") }.valeurs.getValue(TarifNemeton.V_BOIS_FORT_TIGE), cu.getValue("normal").volumeTigeM3, eps)
     }
+
+    @Test
+    fun `lignes generales du Statut - masquees si tout NEMETON, affichees en lot mixte, inchangees sans tige cubee`() {
+        assertTrue(Cubage.masqueVolumesGeneraux(ctx())) // Hêtre et Houx en NEMETON
+        val mixte = ctx().copy(tarifsEssence = mapOf("Hêtre" to nem, "Houx" to TarifEssence(TarifCubage.SCHAEFFER_RAPIDE, 8)))
+        assertTrue(!Cubage.masqueVolumesGeneraux(mixte))
+        val emerge = ctx().copy(tarifsEssence = mapOf("Hêtre" to nem, "Houx" to TarifEssence(TarifCubage.EMERGE)))
+        assertTrue(!Cubage.masqueVolumesGeneraux(emerge))
+        // une essence non cubée ne rend pas le lot mixte
+        assertTrue(Cubage.masqueVolumesGeneraux(ctx().copy(tarifsEssence = mapOf("Hêtre" to nem, "Houx" to TarifEssence(TarifCubage.AUCUN)))))
+        val aucun = ctx().copy(tarifsEssence = emptyMap(), tarif = TarifCubage.AUCUN)
+        assertTrue(!Cubage.masqueVolumesGeneraux(aucun) && !Cubage.aTarif(aucun))
+        assertTrue(!Cubage.masqueVolumesGeneraux(ctx().copy(tarifsEssence = emptyMap(), tarif = TarifCubage.SCHAEFFER_RAPIDE)))
+    }
 }

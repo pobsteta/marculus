@@ -229,6 +229,18 @@ object Cubage {
         return essences.any { tarifDe(contexte, it).tarif == TarifCubage.NEMETON }
     }
 
+    /**
+     * Les lignes générales « bois fort tige / houppier / bois fort total » du Statut sont masquées quand TOUTES les essences
+     * cubées passent par NEMETON, dont le bloc dit déjà ces volumes (décision de Pascal, 2026-12-19). Dès qu'une essence
+     * cubée passe par un autre tarif (lot mixte), elles restent. Aucune essence cubée : faux, comportement inchangé.
+     */
+    fun masqueVolumesGeneraux(contexte: Contexte): Boolean {
+        val essences = essencesReglees(contexte)
+        val cubees = if (essences.isEmpty()) listOf(contexte.tarif) else essences.map { tarifDe(contexte, it).tarif }
+        val actifs = cubees.filter { it != TarifCubage.AUCUN }
+        return actifs.isNotEmpty() && actifs.all { it == TarifCubage.NEMETON }
+    }
+
     /** Au moins une essence est en EMERGE (le coefficient de forme sert alors de repli). */
     fun aEmerge(contexte: Contexte): Boolean {
         val essences = essencesReglees(contexte)

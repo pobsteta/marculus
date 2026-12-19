@@ -254,7 +254,7 @@ private fun OngletStatut(contexte: Contexte, totaux: Map<CompteurCle, Int>, jour
                 )
             }
         }
-        if (Cubage.aTarif(contexte) && total > 0) {
+        if (Cubage.aTarif(contexte) && total > 0 && !Cubage.masqueVolumesGeneraux(contexte)) {
             item {
                 Column {
                     Text(
@@ -879,16 +879,17 @@ private fun BlocNemeton(volumes: VolumesMartelage.Totaux, contexte: Contexte, lo
                 )
             }
         }
-        if (volumes.nbTigesSansHauteur > 0) {
-            Text(
-                stringResource(R.string.statut_nemeton_sans_hauteur, volumes.nbTigesSansHauteur),
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-            )
-        }
+        // Ligne à part (pas un sous-titre des tiges sans hauteur) : marge au-dessus.
         NemetonEmbarque.version.takeIf { NemetonEmbarque.provisoire && volumes.versionsNemeton.isNotEmpty() }?.let {
             Text(
                 stringResource(R.string.statut_nemeton_provisoire, it),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
+        }
+        if (volumes.nbTigesSansHauteur > 0) {
+            Text(
+                stringResource(R.string.statut_nemeton_sans_hauteur, volumes.nbTigesSansHauteur),
+                modifier = Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
             )
         }
     }
