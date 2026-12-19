@@ -115,6 +115,12 @@ class NemetonEcranTest {
         return null
     }
 
+    /** Preuve du chemin pris : le paquet 0.5.1 ne donne aucune incohérence (le cas du pin « jusqu'à la 0.4.0 », datapackage.json l. 3963), le test suivant passe donc par le résultat construit à la main. */
+    @Test
+    fun `le paquet embarque ne produit aucune incoherence sur la grille`() {
+        assertNull(cherche())
+    }
+
     @Test
     fun `incoherence du paquet - total et H vides, rien de deduit, T seul au lot, alerte montree`() {
         val (e, cl, h) = cherche() ?: return incoherenceSynthetique()
