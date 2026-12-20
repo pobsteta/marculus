@@ -5,6 +5,14 @@ import fr.marculus.core.model.PartsLot
 import fr.marculus.core.model.TarifCubage
 
 /**
+ * Le champ « % houppier » est-il affiché pour ce tarif ? Seuls les tarifs sans houppier propre (Schaeffer) en ont
+ * l'usage : absent en Aucun, en EMERGE et en NEMETON, qui calculent le houppier (mission 289, après la 284).
+ * Une part déjà saisie reste en base sans être utilisée ; repasser l'essence en Schaeffer la fait réapparaître.
+ */
+internal fun partHouppierAffichee(tarif: TarifCubage): Boolean =
+    tarif != TarifCubage.AUCUN && tarif != TarifCubage.EMERGE && tarif != TarifCubage.NEMETON
+
+/**
  * Les cases cochées d'une essence peuvent-elles ajouter du volume au lot ? Faux : l'écran dit
  * « Cette essence ne compte pas dans le lot » (mission 027, décision de Pascal du 2026-11-10).
  * Même lecture que [fr.marculus.core.AffouageLots.volumes] : la tige vaut 0 en tarif Aucun, et le

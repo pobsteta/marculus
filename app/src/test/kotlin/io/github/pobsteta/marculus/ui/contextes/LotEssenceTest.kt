@@ -39,4 +39,22 @@ class LotEssenceTest {
         assertEquals(false, compteAuLot("Zzzz inconnue", TarifCubage.EMERGE, houppierSeul, ""))
         assertEquals(true, compteAuLot("Zzzz inconnue", TarifCubage.EMERGE, tigeSeule, ""))
     }
+
+    @Test fun `champ houppier affiche en Schaeffer seulement, absent en Aucun, EMERGE et NEMETON`() {
+        assertEquals(false, partHouppierAffichee(TarifCubage.AUCUN))
+        assertEquals(false, partHouppierAffichee(TarifCubage.EMERGE))
+        assertEquals(false, partHouppierAffichee(TarifCubage.NEMETON))
+        TarifCubage.entries.filter { it.estSchaeffer }.forEach { assertEquals(true, partHouppierAffichee(it), it.name) }
+    }
+
+    @Test fun `part saisie en Schaeffer puis EMERGE - sans effet, puis reprise au retour en Schaeffer`() {
+        val schaeffer = TarifCubage.entries.first { it.estSchaeffer }
+        assertEquals(true, compteAuLot("Chêne sessile", schaeffer, houppierSeul, "30"))
+        // EMERGE : le champ disparait, la part « 30 » n'est pas lue (essence non couverte : rien ne compte)
+        assertEquals(false, partHouppierAffichee(TarifCubage.EMERGE))
+        assertEquals(false, compteAuLot("Zzzz inconnue", TarifCubage.EMERGE, houppierSeul, "30"))
+        // retour en Schaeffer : le champ reparait et la meme part compte de nouveau
+        assertEquals(true, partHouppierAffichee(schaeffer))
+        assertEquals(true, compteAuLot("Chêne sessile", schaeffer, houppierSeul, "30"))
+    }
 }

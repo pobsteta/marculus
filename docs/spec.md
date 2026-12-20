@@ -114,7 +114,7 @@
   3. **hauteur ≤ 1,4 m ou C ≤ 0 : tout à 0** (`Cubage.kt` l. 158) ; décision « A », journal l. 372 ; l'écran
      « non calculé » est prévu au cycle 11 (§ 15).
   Décision de fond : ADR 0012 (`docs/adr/0012-plafond-part-de-tige-emerge.md`, PR #98 `178275d`, fusionnée sur `main`).
-- EMERGE : la part de houppier saisie est **ignorée** (grisée), gardée pour un retour en Schaeffer (`Cubage.kt`
+- EMERGE : la part de houppier saisie est **ignorée** (champ masqué depuis la mission 289), gardée pour un retour en Schaeffer (`Cubage.kt`
   l. 249-262 ; journal l. 394).
 - Repli : essence non couverte → coefficient de forme `V = f·π/4·D²·H`, `f` réglable par contexte, 0,5 par défaut
   (`Cubage.kt` l. 30, 265-271) ; noms « résineux » / « conifère » et « feuillu » → modèle gris par groupe (l. 100-109).
@@ -122,7 +122,7 @@
 ### 5.3 Part de houppier en Schaeffer ✅
 
 - Part `p` par essence (0 à 95 %, `PART_HOUPPIER_MAX`, `Cubage.kt` l. 198) : houppier = `V_tige·p/(1−p)` (l. 254),
-  total = tige + houppier. Champ grisé en EMERGE. Clé `.marsync` `partHouppier` (`ReglagesTerrain.kt` l. 19).
+  total = tige + houppier. Champ masqué en EMERGE et en NEMETON (missions 284, 289). Clé `.marsync` `partHouppier` (`ReglagesTerrain.kt` l. 19).
 
 ### 5.4 Tarif par essence ✅
 
