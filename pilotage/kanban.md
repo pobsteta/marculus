@@ -66,6 +66,9 @@ _lit `docs/spec.md` § 15 (reste à faire)._
 
 ## Terminé
 
+- 289 (mission de nemetonplateforme) · « % houppier » masqué en EMERGE comme en NEMETON
+  - Homme : dev (sonnet), donner
+  - Livré : PR vers `main` en relecture (fusion par l'orchestrateur) ; preuve `LotEssenceTest`
 - 284 (mission de nemetonplateforme) · suites NEMETON : pluriels, « % houppier », format 11, classe hors grille, voix
   - Homme : dev (sonnet), donner
   - Livré : PR vers `main` en relecture (fusion par l'orchestrateur, sur délégation de Pascal) ; preuve `NemetonSuitesTest`

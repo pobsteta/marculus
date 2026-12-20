@@ -737,16 +737,15 @@ private fun LigneEssence(
                 modifier = Modifier.width(68.dp),
             )
         }
-        // Part de houppier : utile aux seuls tarifs sans houppier (Schaeffer), grisée en EMERGE, ABSENTE en NEMETON
-        // (la part ne s'applique pas ; une part déjà saisie reste en base sans être utilisée : mission 284, défaut 2).
-        if (tarif != TarifCubage.AUCUN && tarif != TarifCubage.NEMETON) {
+        // Part de houppier : utile aux seuls tarifs sans houppier (Schaeffer) ; ABSENTE en EMERGE et en NEMETON
+        // (la part ne s'applique pas ; une part déjà saisie reste en base sans être utilisée : missions 284 et 289).
+        if (partHouppierAffichee(tarif)) {
             OutlinedTextField(
                 value = part,
                 onValueChange = onPart,
                 label = { Text(stringResource(R.string.creation_houppier_court), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 placeholder = { Text("0") },
                 suffix = { Text("%") },
-                enabled = tarif != TarifCubage.EMERGE,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.width(100.dp),
