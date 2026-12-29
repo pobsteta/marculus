@@ -1,6 +1,8 @@
 package io.github.pobsteta.marculus.voice
 
 import android.content.Context
+import fr.nemeton.terrain.voix.ArchiveIllisible
+import fr.nemeton.terrain.voix.Empreinte
 import fr.nemeton.terrain.voix.InstallationModele
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -24,9 +26,11 @@ object ModeleVosk {
     const val TAILLE_MO = 42
 
     private const val DOSSIER = "vosk-model-fr"
+    private const val PREFIXE_RESEAU = "réseau : "
 
     private fun installation(context: Context) =
-        InstallationModele(File(context.filesDir, DOSSIER), context.cacheDir, URL_MODELE)
+        // Empreinte non contrôlée, comme avant : Alphacephei n'en publie aucune.
+        InstallationModele(File(context.filesDir, DOSSIER), URL_MODELE, Empreinte.NonControlee)
 
     /** Dossier d'installation du modèle (stockage interne privé de l'application). */
     fun dossier(context: Context): File = installation(context).dossier
@@ -34,13 +38,32 @@ object ModeleVosk {
     /** Le modèle est présent et complet (le témoin n'est écrit qu'en fin de décompression). */
     fun estInstalle(context: Context): Boolean = installation(context).estInstalle
 
-    /** Supprime le modèle installé (libère ~42 Mo). */
-    fun supprimer(context: Context) = installation(context).supprimer()
+    /**
+     * Remet en place un modèle laissé de côté par une installation interrompue : à appeler avant
+     * de charger le modèle, hors du fil principal.
+     */
+    fun reprendre(context: Context): Result<Unit> = installation(context).reprendre()
+
+    /**
+     * Message d'un échec d'installation. Pour le réseau, on rend le message d'origine, sans le
+     * préfixe que `terrain-voix` lui ajoute : l'écran montre la même chose qu'avant.
+     */
+    fun messageErreur(erreur: Throwable): String? =
+        if (erreur is ArchiveIllisible && erreur.raison.startsWith(PREFIXE_RESEAU)) {
+            erreur.raison.removePrefix(PREFIXE_RESEAU)
+        } else {
+            erreur.message
+        }
+
+    /** Supprime le modèle installé (libère ~42 Mo). Un échec est ignoré, comme avant. */
+    suspend fun supprimer(context: Context) {
+        withContext(Dispatchers.IO) { installation(context).supprimer() }
+    }
 
     /**
      * Télécharge et décompresse le modèle. [progression] reçoit un ratio 0..1 (ou -1 tant que la
-     * taille annoncée est inconnue). Renvoie un [Result] : l'appelant affiche l'erreur telle quelle.
-     * Annulable — un téléchargement interrompu laisse le dossier incomplet, donc sans témoin.
+     * taille annoncée est inconnue). Renvoie un [Result] : l'appelant affiche [messageErreur].
+     * Annulable — un téléchargement interrompu ou raté laisse le modèle en place intact.
      */
     suspend fun telecharger(context: Context, progression: (Float) -> Unit): Result<Unit> =
         withContext(Dispatchers.IO) {

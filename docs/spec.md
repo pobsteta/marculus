@@ -229,7 +229,7 @@
    langue (FR / EN), GNSS, MNH, opérateur, export et import ZIP, export CSV, fusion `.marsync`.
 7. ✅ **Référentiels** : édition des essences, qualités arbre, qualités bois.
 8. ✅ **Dictée vocale** sur la feuille (§ 12).
-- **Thème** : les 48 rôles de couleur viennent de `terrain-style` v0.7.1 (`Theme.kt`, `ThemeTest` ; mission 018 de
+- **Thème** : les 48 rôles de couleur viennent de `terrain-style` v2026.11.2 (mêmes valeurs qu'en v0.7.1 ; `Theme.kt`, `ThemeTest` ; mission 018 de
   nemetonplateforme, journal l. 315-316) ; Marculus garde `VertVif` en `primary`. La carte 006 reste suspendue (ADR 0005).
 - **« À propos »** : cite la source d'EMERGE (Deleuze et al. 2014) et le paquet NEMETON avec sa version (mission 283). ✅
 
@@ -287,9 +287,8 @@
   précision tracées sur la tige (`app/.../gnss/` : `ClientNtrip.kt`, `TransportBluetoothSpp.kt`, `TransportTcp.kt`,
   `ServiceGnssRtk.kt`) ; **validé sur récepteur u-blox F9P** le 2026-08-22 (`docs/specs/2026-06-24-tranche-rtk-ntrip.md`,
   en-tête ; **non rejoué** le 2026-11-27). ✅
-- **Agent NTRIP** : `ClientNtrip.kt` l. 44 et 110 appellent `Ntrip.requete(...)` **sans** `agent`, ce que la prochaine
-  version de `terrain` exige ; sans effet tant que `terrain` reste en `v0.5.0` (`gradle/libs.versions.toml` l. 18 ; brief
-  `~/dev/briefs/vers-marculus/2026-11-20-terrain-agent-ntrip-obligatoire.md`). 🔜 (§ 15)
+- **Agent NTRIP** : Marculus se présente au caster sous son nom (`User-Agent: NTRIP Marculus`, `ClientNtrip.kt` ;
+  preuve `ClientNtripAgentTest`, mission 369). ✅
 - **Dictée vocale** hors ligne (Vosk, grammaire fermée, push-to-talk par bouton ou volume bas) : « hêtre quarante cinq
   chablis » ; modèle français téléchargé à la demande (~42 Mo) (`app/.../voice/`, `core/.../voice/` ; détail :
   `docs/specs/2026-08-21-tranche-dictee-vocale.md`). ✅ Recette de terrain (7 cas, bruit, gants) : 🔜.
@@ -299,9 +298,8 @@
 
 - **Architecture** : `:core` (domaine Kotlin pur, testé JVM), `:data` (Room, DataStore, GPKG, synchro), `:app` (Compose,
   Material 3) ; minSdk 26, targetSdk 36 (`app/build.gradle.kts` l. 14-15). Bibliothèque commune `terrain`
-  (`terrain-gnss`, `-journal`, `-voix`, `-carte`, `-gpkg` en `v0.5.0` ; `-style` en `v0.7.1` : `libs.versions.toml`
-  l. 18-19, 30-35) ; on corrige là-bas (ADR 0002). Seul `terrain-style` est monté : monter les autres casse
-  `voice/ModeleVosk.kt` l. 29 (journal l. 316).
+  (`terrain-gnss`, `-journal`, `-voix`, `-carte`, `-gpkg`, `-style`, tous en `v2026.11.2` : `libs.versions.toml`
+  l. 18, 29-34 ; mission 369) ; on corrige là-bas (ADR 0002).
 - **Tests** : commande `.claude/test-command` (`:core:test :data:testDebugUnitTest :app:testDebugUnitTest`). Au
   2026-11-27 : core 1 790, data 86, app 29 (journal l. 384, avant les missions 044-047 ; **non rejoué** pour ce
   document).
@@ -357,7 +355,7 @@
   H = total − tige), exports CSV format 10 et `.marsync` (version du paquet, essence utilisée, repli, motif, alerte), « À propos »
   (ADR 0011, note du 2026-12-18 ; preuve `NemetonEcranTest`). Reprise 1 : alerte sur la ligne de l'arbre, « N tiges sans
   hauteur », refus et incohérence vides partout, « non calculé » d'EMERGE dans « N tiges sans volume ».
-- 🔜 **Monter `terrain`** (épinglé `v0.5.0`) : agent NTRIP obligatoire, versions calendaires de `terrain`.
+- ✅ **`terrain` v2026.11.2** (mission 369) ; 🔜 essai sur le téléphone (corrections NTRIP, dictée, installation du modèle).
 - ✅ Statut dit combien de tiges n'ont pas de volume, EMERGE compris (mission 283) · 🔜 **aérien total négatif** des perches très
   élancées (hêtre C 10 cm, H 45 m : −0,00488 m³, journal l. 382-383).
 - 🔜 Échelon **forêt** de `tarifsProposes` (ADR 0003, non livré).

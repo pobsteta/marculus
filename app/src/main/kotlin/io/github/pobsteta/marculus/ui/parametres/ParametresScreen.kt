@@ -553,8 +553,10 @@ private fun SectionDictee(reglages: Reglages, maj: (Reglages) -> Unit) {
 
         installe -> OutlinedButton(
             onClick = {
-                ModeleVosk.supprimer(context)
-                installe = false
+                scope.launch {
+                    ModeleVosk.supprimer(context)
+                    installe = false
+                }
             },
         ) { Text(stringResource(R.string.voix_modele_supprimer)) }
 
@@ -567,7 +569,7 @@ private fun SectionDictee(reglages: Reglages, maj: (Reglages) -> Unit) {
                     val resultat = ModeleVosk.telecharger(context) { progression = it }
                     progression = null
                     installe = ModeleVosk.estInstalle(context)
-                    erreur = resultat.exceptionOrNull()?.message
+                    erreur = resultat.exceptionOrNull()?.let(ModeleVosk::messageErreur)
                 }
             }) { Text(stringResource(R.string.voix_modele_telecharger, ModeleVosk.TAILLE_MO)) }
         }
