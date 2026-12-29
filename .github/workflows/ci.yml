@@ -9,8 +9,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Mission 398 : seule la CI d'une PR est annulable ; chaque commit de main garde la sienne.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-test:
@@ -20,8 +21,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Tester la décision de release (mission 023)
-        run: .github/scripts/test-release-necessaire.sh
+      - name: Tester la décision de release (mission 398)
+        run: .github/scripts/test-version-stable.sh
+
+      - name: Contrôler la version et le journal des versions (mission 398)
+        run: .github/scripts/version-stable.sh controle
 
       - name: Tester le calcul de version calendaire (mission 036)
         run: .github/scripts/test-version-calendaire.sh
@@ -69,6 +73,8 @@ jobs:
 
       - name: Publier le badge mis à jour
         if: github.event_name == 'push'
+        # main peut avoir avancé (CI non annulées) : un badge refusé ne doit pas bloquer une release.
+        continue-on-error: true
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "docs: mise à jour du badge de couverture [skip ci]"
