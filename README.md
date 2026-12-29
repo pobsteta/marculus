@@ -146,49 +146,24 @@ export JAVA_HOME=/chemin/vers/un/jdk-21
 
 Rapport de couverture : `core/build/reports/jacoco/html/index.html`.
 
-**Publier.** Jamais de push direct sur `main` : tout passe par une pull request. Au **merge de la PR**
-sur `main`, `ci.yml` lance les tests ; **seulement s'ils sont verts**, `release.yml` (déclenché par
-`workflow_run`, mission 015, PR #27) construit et tague le commit testé, calcule la version calendaire `vAAAA.MM.N` (année, mois UTC, compteur du mois qui repart à 1
-chaque mois ; mission 036, `.github/scripts/version-calendaire.sh`) et publie l'APK signé sur GitHub
-Releases, sauf si l'application n'a pas changé (règle ci-dessous). Le titre de la PR reste un commit conventionnel (`feat: ...`, `fix: ...`), mais il ne fixe plus la version : les anciens tags `v0.*` restent, les nouveaux sont `v2026.11.1`, `v2026.11.2`…
+**Publier.** Jamais de push direct sur `main` : tout passe par une pull request. **Une fusion ne publie
+rien** tant que `appVersionName` (`gradle.properties`) porte `.9000`. Pour publier, fusionner une PR qui pose
+`AAAA.M.N` et l'entrée de `CHANGELOG.md` ; après CI verte, `release.yml` pose le tag et publie l'APK signé,
+une seule fois. Puis une PR remet `AAAA.M.N.9000`. Règle complète : `CLAUDE.md`, « Versions et releases ».
 
 **Installer sur un téléphone.** Le téléphone de Pascal tourne sur l'APK **release** signé par la CI.
 Un build debug local ne s'installe pas par-dessus (signature différente, `versionCode` plus bas).
 
 ```bash
-gh release download vAAAA.MM.N -R pobsteta/marculus -p '*.apk'
-adb install -r marculus-vAAAA.MM.N-*.apk     # -r : mise à jour, données conservées
+gh release download vAAAA.M.N -R pobsteta/marculus -p '*.apk'
+adb install -r marculus-vAAAA.M.N-*.apk     # -r : mise à jour, données conservées
 ```
 
 Sur le téléphone de Pascal : `adb install` et captures d'écran seulement, jamais de taps `adb`
 à l'aveugle.
 
 **Retour arrière.** Pas de désinstallation (elle efface les données) : annuler le commit fautif
-par un *revert* sur une branche, PR, merge ; la CI publie une nouvelle version corrigée, qu'on
-installe comme ci-dessus.
-
-**Pas de release quand l'application ne change pas** (mission 023, PR #51, f440e2c ; décision :
-`docs/adr/0008-release-conditionnelle.md`). Après des tests verts, `release.yml` appelle
-`.github/scripts/release-necessaire.sh`, qui compare le commit au dernier tag `v*` atteignable.
-Si seuls `pilotage/`, `docs/`, des fichiers `*.md` ou `.github/badges/` ont changé : « pas de
-release », aucun tag. Tout autre fichier compte ; dans le doute, on publie. Le script est testé
-par `.github/scripts/test-release-necessaire.sh`, lancé par `ci.yml`.
-
-**Relancer la CI du dernier commit de `main`, ou d'un commit déjà tagué, est sans risque ; ne pas
-relancer celle d'un commit plus ancien resté sans tag : elle publierait une version plus haute
-contenant moins de code** (décision de Pascal, 2026-11-10). Raison : `release-necessaire.sh` compare
-au dernier tag `v*` atteignable depuis le commit (l. 13) ; un ancien commit dont le code a changé
-répond « release » ; `release.yml` calcule la version depuis le dernier tag du dépôt (l. 48-57) et
-prend `versionCode` = numéro d'exécution (l. 99). Un tel commit existe quand la CI a été annulée par
-une fusion suivante (`cancel-in-progress`, `ci.yml` l. 13) : c'est arrivé à 07a2245, 02fc671 et
-a800bb8. Dernier commit de `main`, ou commit déjà tagué : rien de plus que ce qui est publié.
-
-**Mise à jour du 2026-11-10 (mission 031) : la consigne ci-dessus ne s'applique plus.**
-`release-necessaire.sh` répond désormais « pas de release : commit dépassé par <tête> » quand le
-commit n'est plus la tête de `main` (lue par `git ls-remote origin refs/heads/main`) : relancer la CI d'un
-ancien commit ne publie plus rien. Les fichiers de test (`**/src/test/**`, `**/src/androidTest/**`,
-`.github/scripts/test-*.sh`) ne comptent plus : une PR de tests seuls ne publie pas d'APK identique.
-Le commit de badge `[skip ci]` poussé par la CI après un commit de code ne le « dépasse » pas : seule la présence de fichiers qui comptent entre le commit et la tête le fait. Tête illisible : on publie (dans le doute). Le calcul de version et la signature sont inchangés.
+par un *revert* sur une branche, PR, merge, puis publier une version corrigée comme ci-dessus.
 
 **Clé de signature.** Elle vit dans les secrets de dépôt (voir « Signature des releases ») et dans
 le fichier `marculus-release.keystore` à la racine, ignoré par git (`.gitignore` : `*.keystore`).
@@ -201,24 +176,10 @@ compléter par Pascal**.
 
 ## Versionnement & releases automatiques
 
-Au **merge d'une PR sur `main`**, la CI (GitHub Actions) :
-
-1. lance les tests et le badge de couverture dans `ci.yml` (job `build-test`) ; `release.yml` ne
-   démarre qu'à la **réussite** de ce workflow sur un push vers `main` (`workflow_run`, depuis le
-   2026-10-24, PR #27 ; avant, il partait en parallèle des tests) et construit le commit testé
-   (`head_sha`) ;
-2. calcule la **prochaine version calendaire** `vAAAA.MM.N` d'après les tags existants ;
-3. compile l'**APK release** (version injectée) et publie une **release GitHub** avec l'APK.
-
-La règle « pas de release quand seuls pilotage, docs, `*.md` ou badge changent » est dite une fois,
-dans « Déployer et publier » ci-dessus.
-
-Version calendaire (mission 036, décision de Pascal du 2026-11-11) : `AAAA` et `MM` sont l'année et le
-mois UTC du jour de la release ; `N` est le compteur du mois, parmi les tags `vAAAA.MM.*` (`v2026.11.1`,
-`v2026.11.2`, … `v2026.11.10`), et repart à 1 au changement de mois (`v2026.12.1`). Le type de
-commit (`fix`, `feat`) n'y change rien. Les anciens tags `v0.*` restent en place ; la recherche du dernier
-tag (`--match 'v*'`) les trouve, anciens et nouveaux mélangés. Le `versionCode` Android reste le numéro
-d'exécution du workflow : les mises à jour par-dessus une `v0.73.x` restent possibles.
+La règle est dite une fois dans `CLAUDE.md`, « Versions et releases » (décision `docs/adr/0014-version-dans-le-depot.md`).
+La décision de publier est prise par `.github/scripts/version-stable.sh`, testée par `test-version-stable.sh`.
+Le `versionCode` Android reste le numéro d'exécution du workflow `release.yml` ; la publication échoue s'il ne
+dépasse pas celui de la dernière APK publiée.
 
 > **Secrets / prérequis** : `GITHUB_TOKEN` (fourni automatiquement) suffit pour les tags et
 > releases. Le badge de couverture est généré et commité par la CI (aucun service externe requis).
@@ -235,7 +196,8 @@ L'APK release est signé avec une **clé stable** pour permettre les **mises à 
 | `RELEASE_KEY_ALIAS`         | alias de la clé                          |
 | `RELEASE_KEY_PASSWORD`      | mot de passe de la clé                   |
 
-À défaut de ces secrets (ou en build local sans clé), l'APK retombe sur la **signature debug**
+Sans `RELEASE_KEYSTORE_BASE64`, `release.yml` s'arrête avant la construction et le tag : rien n'est publié.
+En build local sans clé, l'APK retombe sur la **signature debug**
 (les mises à jour ne fonctionnent qu'entre APK signés par la **même** clé). Le fichier `.keystore`
 n'est **pas** versionné (cf. `.gitignore`) : le perdre rend toute future mise à jour impossible —
 le sauvegarder hors dépôt.

@@ -1,5 +1,7 @@
 # ADR 0013 — Numéros de version calendaires `vAAAA.MM.N`, compteur par mois, à la place du SemVer `v0.Y.Z`
 
+> **Annotation du 2026-12-30 (mission 398)** : le numéro est désormais écrit dans le dépôt, mois sans zéro (ADR 0014).
+
 - **Date :** 2026-11-11 (décision) ; texte écrit le 2026-11-27
 - **Statut :** **décision acceptée par Pascal** (cap du 2026-11-11, journal l. 307), livrée par la PR #77 (a28dc2d, mission 036, première release `v2026.11.1`) ; **texte de l'ADR proposé**, à valider par Pascal à la lecture de la PR
 - **Proposée par :** Pascal (le cap est de lui, journal l. 307)

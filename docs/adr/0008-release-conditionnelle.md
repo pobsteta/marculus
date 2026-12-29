@@ -1,5 +1,7 @@
 # ADR 0008 — Pas de release quand seuls pilotage, docs, `*.md` ou badge changent
 
+> **Annotation du 2026-12-30 (mission 398)** : remplacée par l'ADR 0014 : `release-necessaire.sh` est supprimé.
+
 - **Date :** 2026-11-10
 - **Statut :** **décision acceptée par Pascal** (« oui fais les 2 », journal du 2026-11-10) ; **texte de l'ADR proposé**, à valider par Pascal à la lecture de la PR ; livrée par la PR #51 (f440e2c)
 - **Proposée par :** non écrit (le journal ne dit pas qui l'a proposée) ; écart relevé au cycle 6 (journal du 2026-11-10)

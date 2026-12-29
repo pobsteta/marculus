@@ -303,17 +303,13 @@
 - **Tests** : commande `.claude/test-command` (`:core:test :data:testDebugUnitTest :app:testDebugUnitTest`). Au
   2026-11-27 : core 1 790, data 86, app 29 (journal l. 384, avant les missions 044-047 ; **non rejoué** pour ce
   document).
-- **CI et releases** : au merge sur `main`, `ci.yml` teste, puis `release.yml` publie un APK signé (`workflow_run`) ;
-  **pas de release** si seuls `pilotage/`, `docs/`, `*.md` ou badges changent, ni pour des tests seuls, ni pour un commit
-  dépassé par la tête de `main` (`.github/scripts/release-necessaire.sh` ; ADR 0008 ; missions 023 et 031, PR #51 et #67
-  `fe01907`). Détail opérationnel : `README.md`, « Déployer et publier ».
-- **Versions calendaires** `vAAAA.MM.N` (année et mois UTC, compteur du mois repart à 1 ; `.github/scripts/version-calendaire.sh`
-  l. 1-12 ; mission 036, PR #77 `a28dc2d`, tag `v2026.11.1`) ; les anciens `v0.*` restent. **Elles remplacent** les « releases
-  SemVer automatiques » de la spec de juin § 9 (l. 314, erratum). Décision : ADR 0013 (`docs/adr/0013-versions-calendaires.md`, PR #98 `178275d`, fusionnée sur `main`).
-  **Notation tranchée** : le brief de `terrain` du 2026-11-20 annonce la notation `vAAAA.M.N` (mois sans zéro) de la
-  plateforme ; Marculus garde `vAAAA.MM.N`, mois sur deux chiffres (décision de Pascal du 2026-11-27, journal :
-  « On reste sur le mois sur 2 caractères »).
-- **Titre de la release** = la version seule, sans « Marculus » (`release.yml` l. 115 ; mission 047, PR #96, `a215c0a`,
+- **CI et releases** (mission 398, ADR 0014) : `ci.yml` teste ; `release.yml` publie un APK signé (`workflow_run`)
+  seulement si le commit testé porte une version stable non encore publiée (`.github/scripts/version-stable.sh`,
+  testé par `test-version-stable.sh`). Règle : `CLAUDE.md`, « Versions et releases ».
+- **Versions calendaires** `vAAAA.M.N`, mois sans zéro, compteur du mois repart à 1 (mission 398, demande de Pascal du
+  2026-12-29 ; remplace sa décision du 2026-11-27 de garder le mois sur deux chiffres). Source : `appVersionName` de
+  `gradle.properties`. Les anciens `v0.*` restent ; les versions calendaires remplacent les « releases SemVer » de la spec de juin § 9.
+- **Titre de la release** = la version seule, sans « Marculus » (`release.yml`, étape « Créer la release GitHub » ; mission 047, PR #96, `a215c0a`,
   tag `v2026.11.7`). Les releases déjà publiées ne sont pas renommées sans l'accord de Pascal.
 - **Distribution** : APK signé sur GitHub Releases ; fiche **IzzyOnDroid** (`fastlane/metadata/android/{fr-FR,en-US}/`, 16
   fichiers ; `FicheFastlaneTest` ; mission 035, PR #73 `2afeef7` et #76 `309b83e`, tags `v0.73.3` et `v2026.11.2`). La demande

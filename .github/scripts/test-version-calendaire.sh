@@ -2,7 +2,6 @@
 # Tests de version-calendaire.sh (mission 036) : dépôt temporaire, tags synthétiques.
 D="$(cd "$(dirname "$0")" && pwd)"
 S="$D/version-calendaire.sh"
-R="$D/release-necessaire.sh"
 ECHECS=0
 verifie() { # nom attendu obtenu
   if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "ECHEC $1 : attendu '$2', obtenu '$3'"; ECHECS=$((ECHECS+1)); fi
@@ -13,6 +12,8 @@ commit() { git add -A && git commit -q -m "$1"; }
 ecrit() { mkdir -p "$(dirname "$1")"; echo "$2" >> "$1"; }
 
 ecrit app/A.kt 1; commit init
+verifie "mois avec zéro refusé" "" "$("$S" 2027.01 2>/dev/null)"
+verifie "mois sans zéro" v2027.1.1 "$("$S" 2027.1)"
 verifie "aucun tag" v2026.11.1 "$("$S" 2026.11)"
 git tag v0.73.3; git tag v0.9.0
 verifie "premier tag calendaire après des v0.*" v2026.11.1 "$("$S" 2026.11)"
@@ -30,12 +31,6 @@ git tag v2026.11.5-rc1
 verifie "tag non numérique ignoré" v2026.11.11 "$("$S" 2026.11)"
 "$S" 2026-11 >/dev/null 2>&1
 verifie "mois invalide : code 2" 2 "$?"
-verifie "mois courant UTC par défaut" "v$(date -u +%Y.%m)." "$("$S" | sed 's/[0-9]*$//')"
-
-# git describe --match 'v*' trouve le dernier tag, anciens et nouveaux mélangés (ordre de l'historique)
-ecrit app/A.kt 2; commit code2; git tag v2026.12.1; ecrit app/A.kt 3; commit code3
-verifie "describe : dernier tag calendaire" v2026.12.1 "$(git describe --tags --abbrev=0 --match 'v*')"
-verifie "release-necessaire : base calendaire" "release: 1 fichier(s) de l'application changé(s) depuis v2026.12.1" \
-  "$("$R" HEAD "" "$(git rev-parse HEAD)" | sed 's/ (ex\..*//')"
+verifie "mois courant UTC par défaut" "v$(date -u +%Y.%-m)." "$("$S" | sed 's/[0-9]*$//')"
 
 if [ "$ECHECS" -eq 0 ]; then echo "Tous les tests passent."; else echo "$ECHECS échec(s)."; exit 1; fi

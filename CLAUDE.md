@@ -77,5 +77,14 @@ EMERGE, essences NEMETON, rattachement des essences, règles sans source). Les r
   fiches, briefs, specs et ADR ; le relecteur la recontrôle (bilan n° 1, 2026-10-24).
 - **Avant chaque merge** : `pilotage/pre-fusion.md`.
 - **Formats ouverts, logiciels libres** de préférence (test du successeur).
-- **Jamais de push direct sur `main`.** Tout passe par une PR. La release signée part
-  au merge de la PR sur `main` (CI `release.yml`).
+- **Jamais de push direct sur `main`.** Tout passe par une PR. Une fusion ne publie rien
+  tant que la version porte `.9000` (ci-dessous).
+
+## Versions et releases
+
+- Numéro `AAAA.M.N` : mois sans zéro, `N` repart à 1 chaque mois (`.github/scripts/version-calendaire.sh` le donne).
+- Source unique : `appVersionName` dans `gradle.properties` ; le commit tagué porte le numéro du tag.
+- Entre deux versions : `AAAA.M.N.9000`, `N` = dernière version publiée ; jamais `.9001`. Aucune publication.
+- **Publier** : fusionner une PR qui pose `AAAA.M.N` et l'entrée `## AAAA.M.N` en tête de `CHANGELOG.md`. Après CI
+  verte, `release.yml` pose le tag et la release signée, une seule fois. Ne jamais taguer à la main.
+- Aussitôt publié, une PR remet `AAAA.M.N.9000`.
