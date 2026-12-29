@@ -428,6 +428,12 @@
     <string name="voix_modele_conseil">À télécharger en Wi‑Fi avant la sortie : ensuite tout se passe hors ligne.</string>
     <string name="voix_modele_en_cours">Téléchargement… %1$d %%</string>
     <string name="voix_modele_erreur">Téléchargement impossible : %1$s</string>
+    <string name="voix_erreur_espace">espace insuffisant, il manque %1$d Mo</string>
+    <string name="voix_erreur_incomplet">modèle incomplet (fichier manquant : %1$s)</string>
+    <string name="voix_erreur_grammaire">ce modèle ne convient pas à la dictée</string>
+    <string name="voix_erreur_reseau">problème de réseau, vérifiez la connexion</string>
+    <string name="voix_erreur_archive">archive du modèle illisible</string>
+    <string name="voix_erreur_inconnue">erreur inattendue pendant l’installation du modèle</string>
     <string name="voix_micro_description">Maintenir pour dicter</string>
     <string name="voix_formes_titre">Formes à dicter</string>
     <string name="voix_formes_aide">Dites « essence classe », puis la qualité si besoin — pour ce contexte : « %1$s ». Une classe dite seule enchaîne sur l\'essence courante.</string>

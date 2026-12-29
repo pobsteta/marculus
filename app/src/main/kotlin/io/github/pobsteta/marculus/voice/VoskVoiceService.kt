@@ -59,7 +59,7 @@ class VoskVoiceService(
         if (model != null) return@withContext Result.success(Unit)
         runCatching {
             require(ModeleVosk.estInstalle(appContext)) { "Modèle vocal absent" }
-            model = Model(ModeleVosk.dossier(appContext).absolutePath)
+            model = Model(ModeleVosk.preparerChargement(appContext).absolutePath)
         }
     }
 

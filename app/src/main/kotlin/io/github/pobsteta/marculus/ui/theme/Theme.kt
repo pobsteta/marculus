@@ -11,7 +11,7 @@ import fr.nemeton.terrain.style.Schema
 import fr.nemeton.terrain.style.StyleTerrain
 
 /**
- * Style commun des applications de terrain : les jetons de `terrain-style` (v0.7.1, ADR 0006 de
+ * Style commun des applications de terrain : les jetons de `terrain-style` (v2026.11.2, ADR 0006 de
  * terrain), recopiés 1:1, rôle par rôle, dans le `ColorScheme`. Aucune couleur n'est définie ici ;
  * le vert de Marculus (VertVif en `primary`, VertMarculus en `primaryContainer`) vient de
  * [StyleTerrain]. `ThemeTest` vérifie l'égalité des 48 rôles.

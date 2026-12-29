@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * Mission 018 (brief surculus 2026-10-23, issue #2) : le `ColorScheme` de Marculus est égal, rôle par rôle,
- * aux jetons de `terrain-style` (v0.7.1), clair et sombre ; Marculus garde son vert.
+ * aux jetons de `terrain-style` (v2026.11.2), clair et sombre ; Marculus garde son vert.
  */
 class ThemeTest {
     private fun roles(s: Schema, c: ColorScheme): List<Triple<String, Color, Color>> = listOf(

@@ -124,8 +124,8 @@ Géoplateforme, attributions, échelle, grille Web Mercator). Bibliothèque util
 par Surculus (`terrain-voix` et `terrain-style` : `settings.gradle.kts` l. 20-21 et
 `gradle/libs.versions.toml` l. 37-38 et 77-78 de Surculus, relevés le 2026-11-18) ; Groma doit
 l'adopter (sa branche principale ne la déclare pas, non revérifié le 2026-11-18 ; à mettre à jour
-quand Groma l'adopte). Le **style commun** (`terrain-style` v0.7.1, version propre dans
-`gradle/libs.versions.toml`) donne le `ColorScheme` de Marculus, rôle par rôle
+quand Groma l'adopte). Le **style commun** (`terrain-style`, même version que les autres
+modules `terrain`) donne le `ColorScheme` de Marculus, rôle par rôle
 (`ui/theme/Theme.kt`, vérifié par `ThemeTest`). Publiée par tag sur JitPack ; version dans `gradle/libs.versions.toml`. Une correction de ces briques se fait là-bas.
 
 ---

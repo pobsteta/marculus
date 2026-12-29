@@ -41,7 +41,7 @@ class ClientNtrip(
         val socket = Socket(hote, port)
         try {
             val out = socket.getOutputStream()
-            out.write(Ntrip.requete(mountpoint, hote, port, utilisateur, motDePasse).toByteArray(Charsets.US_ASCII))
+            out.write(Ntrip.requete(mountpoint, hote, port, utilisateur, motDePasse, agent = AGENT).toByteArray(Charsets.US_ASCII))
             out.flush()
             sortie = out
             val entree = socket.getInputStream()
@@ -93,6 +93,8 @@ class ClientNtrip(
     }
 
     companion object {
+        /** Nom sous lequel Marculus se présente au caster (`User-Agent: NTRIP Marculus`). */
+        private const val AGENT = "Marculus"
         private const val TAILLE_TAMPON = 4096
         private const val TAILLE_ENTETE_MAX = 4096
 
@@ -107,7 +109,7 @@ class ClientNtrip(
                     socket.connect(InetSocketAddress(hote, port), 5000)
                     socket.soTimeout = 8000
                     socket.getOutputStream().apply {
-                        write(Ntrip.requete("", hote, port, "", "").toByteArray(Charsets.US_ASCII))
+                        write(Ntrip.requete("", hote, port, "", "", agent = AGENT).toByteArray(Charsets.US_ASCII))
                         flush()
                     }
                     val sortie = ByteArrayOutputStream()
