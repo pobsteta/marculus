@@ -65,18 +65,19 @@ jobs:
         if: steps.tag.outputs.new_tag != ''
         uses: gradle/actions/setup-gradle@v4
 
+      # Sans la clé, l'APK serait signée « debug » et ne s'installerait pas par-dessus l'application :
+      # on arrête ici, avant la construction et avant le tag.
       - name: Préparer la clé de signature release
         if: steps.tag.outputs.new_tag != ''
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "Clé release détectée → APK signé release (mises à jour possibles)."
-          else
-            echo "Aucune clé release (secret RELEASE_KEYSTORE_BASE64 absent) → repli signature debug."
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secret RELEASE_KEYSTORE_BASE64 absent : rien n'est construit, tagué ni publié."
+            exit 1
           fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
       - name: Compiler l'APK release
         if: steps.tag.outputs.new_tag != ''

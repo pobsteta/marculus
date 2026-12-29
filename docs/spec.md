@@ -308,8 +308,8 @@
   testé par `test-version-stable.sh`). Règle : `CLAUDE.md`, « Versions et releases ».
 - **Versions calendaires** `vAAAA.M.N`, mois sans zéro, compteur du mois repart à 1 (mission 398, demande de Pascal du
   2026-12-29 ; remplace sa décision du 2026-11-27 de garder le mois sur deux chiffres). Source : `appVersionName` de
-  `gradle.properties`. Les anciens `v0.*` restent ; ils remplaçaient les « releases SemVer » de la spec de juin § 9.
-- **Titre de la release** = la version seule, sans « Marculus » (`release.yml` l. 115 ; mission 047, PR #96, `a215c0a`,
+  `gradle.properties`. Les anciens `v0.*` restent ; les versions calendaires remplacent les « releases SemVer » de la spec de juin § 9.
+- **Titre de la release** = la version seule, sans « Marculus » (`release.yml`, étape « Créer la release GitHub » ; mission 047, PR #96, `a215c0a`,
   tag `v2026.11.7`). Les releases déjà publiées ne sont pas renommées sans l'accord de Pascal.
 - **Distribution** : APK signé sur GitHub Releases ; fiche **IzzyOnDroid** (`fastlane/metadata/android/{fr-FR,en-US}/`, 16
   fichiers ; `FicheFastlaneTest` ; mission 035, PR #73 `2afeef7` et #76 `309b83e`, tags `v0.73.3` et `v2026.11.2`). La demande

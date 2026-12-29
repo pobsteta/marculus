@@ -155,8 +155,8 @@ une seule fois. Puis une PR remet `AAAA.M.N.9000`. Règle complète : `CLAUDE.md
 Un build debug local ne s'installe pas par-dessus (signature différente, `versionCode` plus bas).
 
 ```bash
-gh release download vAAAA.MM.N -R pobsteta/marculus -p '*.apk'
-adb install -r marculus-vAAAA.MM.N-*.apk     # -r : mise à jour, données conservées
+gh release download vAAAA.M.N -R pobsteta/marculus -p '*.apk'
+adb install -r marculus-vAAAA.M.N-*.apk     # -r : mise à jour, données conservées
 ```
 
 Sur le téléphone de Pascal : `adb install` et captures d'écran seulement, jamais de taps `adb`
@@ -196,7 +196,8 @@ L'APK release est signé avec une **clé stable** pour permettre les **mises à 
 | `RELEASE_KEY_ALIAS`         | alias de la clé                          |
 | `RELEASE_KEY_PASSWORD`      | mot de passe de la clé                   |
 
-À défaut de ces secrets (ou en build local sans clé), l'APK retombe sur la **signature debug**
+Sans `RELEASE_KEYSTORE_BASE64`, `release.yml` s'arrête avant la construction et le tag : rien n'est publié.
+En build local sans clé, l'APK retombe sur la **signature debug**
 (les mises à jour ne fonctionnent qu'entre APK signés par la **même** clé). Le fichier `.keystore`
 n'est **pas** versionné (cf. `.gitignore`) : le perdre rend toute future mise à jour impossible —
 le sauvegarder hors dépôt.
