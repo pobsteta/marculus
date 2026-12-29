@@ -249,7 +249,8 @@ fun rememberDicteeVocale(
         // Le modèle ignore silencieusement les mots hors de son lexique : on lui demande ce
         // qu'il connaît avant de promettre quoi que ce soit à l'opérateur.
         val connus = withContext(Dispatchers.IO) {
-            // Un échec de reprise est signalé ensuite par le chargement du modèle.
+            // Reprise avant de lire le lexique. Son échec est ignoré ici, sans message ni journal :
+            // le chargement du modèle la retente (ModeleVosk.preparerChargement).
             ModeleVosk.reprendre(context)
             VocabulaireVosk.motsConnus(
                 ModeleVosk.dossier(context),

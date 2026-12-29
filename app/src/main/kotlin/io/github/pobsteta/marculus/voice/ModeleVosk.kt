@@ -1,9 +1,14 @@
 package io.github.pobsteta.marculus.voice
 
 import android.content.Context
+import android.util.Log
+import io.github.pobsteta.marculus.R
 import fr.nemeton.terrain.voix.ArchiveIllisible
 import fr.nemeton.terrain.voix.Empreinte
+import fr.nemeton.terrain.voix.EspaceInsuffisant
 import fr.nemeton.terrain.voix.InstallationModele
+import fr.nemeton.terrain.voix.SansGrammaireDynamique
+import fr.nemeton.terrain.voix.StructureInvalide
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -27,6 +32,9 @@ object ModeleVosk {
 
     private const val DOSSIER = "vosk-model-fr"
     private const val PREFIXE_RESEAU = "réseau : "
+    private const val TEMOIN = ".installe" // témoin posé par terrain-voix en fin d'installation
+    private const val OCTETS_PAR_MO = 1_000_000L
+    private const val TAG = "ModeleVosk"
 
     private fun installation(context: Context) =
         // Empreinte non contrôlée, comme avant : Alphacephei n'en publie aucune.
@@ -44,20 +52,49 @@ object ModeleVosk {
      */
     fun reprendre(context: Context): Result<Unit> = installation(context).reprendre()
 
-    /**
-     * Message d'un échec d'installation. Pour le réseau, on rend le message d'origine, sans le
-     * préfixe que `terrain-voix` lui ajoute : l'écran montre la même chose qu'avant.
-     */
-    fun messageErreur(erreur: Throwable): String? =
-        if (erreur is ArchiveIllisible && erreur.raison.startsWith(PREFIXE_RESEAU)) {
-            erreur.raison.removePrefix(PREFIXE_RESEAU)
-        } else {
-            erreur.message
+    /** Message d'un échec d'installation, dans la langue de [context] ; le détail va au journal système. */
+    fun messageErreur(context: Context, erreur: Throwable): String {
+        Log.w(TAG, "Installation du modèle vocal en échec", erreur)
+        return when {
+            erreur is EspaceInsuffisant -> context.getString(
+                R.string.voix_erreur_espace,
+                // Arrondi au Mo supérieur : libérer ce qui est annoncé doit suffire.
+                (erreur.manquant + OCTETS_PAR_MO - 1) / OCTETS_PAR_MO,
+            )
+            erreur is StructureInvalide -> context.getString(R.string.voix_erreur_incomplet, erreur.manquant)
+            erreur is SansGrammaireDynamique -> context.getString(R.string.voix_erreur_grammaire)
+            erreur is ArchiveIllisible && erreur.raison.startsWith(PREFIXE_RESEAU) ->
+                context.getString(R.string.voix_erreur_reseau)
+            erreur is ArchiveIllisible -> context.getString(R.string.voix_erreur_archive)
+            else -> context.getString(R.string.voix_erreur_inconnue)
         }
+    }
+
+    /**
+     * Reprend une installation interrompue puis rend le dossier à charger, hors du fil principal.
+     * Un échec de la reprise (stockage plein…) ne bloque pas un modèle à témoin : le marteleur,
+     * sans réseau, doit pouvoir dicter. Sans témoin dans le dossier, l'échec remonte.
+     */
+    fun preparerChargement(context: Context): File {
+        val dossier = dossier(context)
+        reprendre(context).onFailure {
+            if (!File(dossier, TEMOIN).isFile) throw it
+            Log.w(TAG, "Reprise impossible, modèle en place conservé", it)
+        }
+        return dossier
+    }
 
     /** Supprime le modèle installé (libère ~42 Mo). Un échec est ignoré, comme avant. */
     suspend fun supprimer(context: Context) {
-        withContext(Dispatchers.IO) { installation(context).supprimer() }
+        withContext(Dispatchers.IO) {
+            effacerAncienneArchive(context)
+            installation(context).supprimer()
+        }
+    }
+
+    /** Jusqu'à `terrain` v0.5.0, l'archive était téléchargée dans le cache et pouvait y rester. */
+    private fun effacerAncienneArchive(context: Context) {
+        File(context.cacheDir, "modele-vosk.zip").delete()
     }
 
     /**
@@ -68,6 +105,7 @@ object ModeleVosk {
     suspend fun telecharger(context: Context, progression: (Float) -> Unit): Result<Unit> =
         withContext(Dispatchers.IO) {
             val actif = { coroutineContext.isActive }
+            effacerAncienneArchive(context)
             installation(context).telecharger(progression, continuer = actif)
         }
 }

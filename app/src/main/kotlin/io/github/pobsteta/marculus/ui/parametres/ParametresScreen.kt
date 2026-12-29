@@ -569,7 +569,7 @@ private fun SectionDictee(reglages: Reglages, maj: (Reglages) -> Unit) {
                     val resultat = ModeleVosk.telecharger(context) { progression = it }
                     progression = null
                     installe = ModeleVosk.estInstalle(context)
-                    erreur = resultat.exceptionOrNull()?.let(ModeleVosk::messageErreur)
+                    erreur = resultat.exceptionOrNull()?.let { ModeleVosk.messageErreur(context, it) }
                 }
             }) { Text(stringResource(R.string.voix_modele_telecharger, ModeleVosk.TAILLE_MO)) }
         }

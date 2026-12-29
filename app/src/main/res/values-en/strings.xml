@@ -426,6 +426,12 @@
     <string name="voix_modele_conseil">Download over Wi-Fi before heading out: everything then runs offline.</string>
     <string name="voix_modele_en_cours">Downloading… %1$d %%</string>
     <string name="voix_modele_erreur">Download failed: %1$s</string>
+    <string name="voix_erreur_espace">not enough space, %1$d MB missing</string>
+    <string name="voix_erreur_incomplet">incomplete model (missing file: %1$s)</string>
+    <string name="voix_erreur_grammaire">this model does not work with dictation</string>
+    <string name="voix_erreur_reseau">network problem, check the connection</string>
+    <string name="voix_erreur_archive">unreadable model archive</string>
+    <string name="voix_erreur_inconnue">unexpected error while installing the model</string>
     <string name="voix_micro_description">Hold to dictate</string>
     <string name="voix_formes_titre">Phrases to say</string>
     <string name="voix_formes_aide">Say \"species class\", then the quality if needed — for this context: \"%1$s\". A class on its own keeps the current species.</string>
